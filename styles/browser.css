@@ -42,7 +42,7 @@
 @keyframes vtmcb-bump { 0% { transform: scale(1); } 35% { transform: scale(1.12); box-shadow: 0 0 0 4px var(--vtmcb-red-soft); } 100% { transform: scale(1); } }
 
 /* ---------- category bar ---------- */
-.vtmcb-catbar { display: flex; gap: 0.15rem; padding: 0 0.6rem; flex: 0 0 auto; overflow-x: auto; border-bottom: 1px solid var(--vtmcb-line); background: rgba(0, 0, 0, 0.18); }
+.vtmcb-catbar { display: flex; gap: 0.15rem; padding: 0 0.6rem; flex: 0 0 auto; flex-wrap: wrap; border-bottom: 1px solid var(--vtmcb-line); background: rgba(0, 0, 0, 0.18); }
 .vtmcb-catbar a { display: flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.75rem; white-space: nowrap; cursor: pointer;
   border-bottom: 3px solid transparent; opacity: 0.85; }
 .vtmcb-catbar a:hover { opacity: 1; background: var(--vtmcb-red-soft); }
@@ -294,3 +294,44 @@ button.vtmcb-open { flex: 1 1 100%; }
 .vtmcb-alert p { margin: 0; }
 .vtmcb-alert > p:first-child { padding: 0.5rem 0.7rem; border-left: 3px solid #d99a1e; background: rgba(217, 154, 30, 0.12); }
 .vtmcb-alert > p:first-child i { color: #d99a1e; }
+
+/* ---------- character creation picker (picker.js) ---------- */
+.vtmcb-pick-title { display: flex; align-items: center; gap: 0.55rem; flex: 0 0 auto; white-space: nowrap; }
+.vtmcb-pick-title > i { font-size: 1.5em; color: var(--vtmcb-red); }
+.vtmcb-pick-title div { display: flex; flex-direction: column; line-height: 1.15; }
+.vtmcb-pick-title small { font-size: 0.78em; opacity: 0.75; }
+.vtmcb-pick-title b { font-size: 1.1em; }
+.vtmcb-budget-box { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.7rem; border-radius: var(--vtmcb-radius); border: 1px solid var(--vtmcb-line); white-space: nowrap; }
+.vtmcb-budget-box > i { font-size: 1.35em; color: var(--vtmcb-amber); }
+.vtmcb-budget-box div { display: flex; flex-direction: column; line-height: 1.15; }
+.vtmcb-budget-box small { font-size: 0.78em; opacity: 0.75; }
+.vtmcb-budget-box b { font-size: 1.1em; }
+.vtmcb-budget-box.ok { border-color: var(--vtmcb-green); }
+.vtmcb-budget-box.ok > i { color: var(--vtmcb-green); }
+.vtmcb-budget-box.over { border-color: #ff5a6e; }
+.vtmcb-budget-box.over > i, .vtmcb-budget-box.over b { color: #ff5a6e; }
+.vtmcb-chiprow { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: flex-end; }
+.vtmcb-need { padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid var(--vtmcb-line); white-space: nowrap; }
+.vtmcb-need.ok { border-color: var(--vtmcb-green); background: rgba(63, 174, 90, 0.15); }
+.vtmcb-need.over { border-color: #ff5a6e; background: rgba(255, 90, 110, 0.15); }
+.vtmcb-pick-help { background: rgba(200, 16, 46, 0.08); }
+.vtmcb-picker .vtmcb-tile.picked, .vtmcb-picker .vtmcb-row.picked { border-color: var(--vtmcb-green); }
+.vtmcb-picker .vtmcb-cart footer p { margin: 0; }
+.vtmcb-picker .vtmcb-cart footer p.ok { color: var(--vtmcb-green); }
+.vtmcb-picker .vtmcb-searchbox[hidden] { display: none; }
+.vtmcb-pad { padding: 0.5rem 0.8rem 0; }
+.vtmcb-dots.click a { width: 14px; height: 14px; border-radius: 50%; border: 1px solid currentColor; opacity: 0.55; cursor: pointer; }
+.vtmcb-dots.click a.on { background: var(--vtmcb-red); border-color: var(--vtmcb-red); opacity: 1; }
+.vtmcb-dots.click a.lock { background: var(--vtmcb-amber); border-color: var(--vtmcb-amber); opacity: 1; cursor: default; }
+.vtmcb-dots.click a.dis { opacity: 0.2; cursor: not-allowed; }
+.vtmcb-dots.click a:not(.lock):not(.dis):hover { box-shadow: 0 0 0 2px var(--vtmcb-red-soft); opacity: 1; }
+.vtmcb-disclist { list-style: none; margin: 0; padding: 0.6rem 0.8rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.6rem; }
+.vtmcb-disc { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem; border-radius: var(--vtmcb-radius); background: var(--vtmcb-surface); border: 1px solid var(--vtmcb-line); }
+.vtmcb-disc.picked { border-color: var(--vtmcb-red); box-shadow: 0 0 0 2px var(--vtmcb-red-soft); }
+.vtmcb-disc .pic { flex: 0 0 52px; height: 52px; display: grid; place-items: center; border-radius: 6px; cursor: pointer; font-size: 1.6em;
+  background: radial-gradient(circle at 50% 45%, rgba(200, 16, 46, 0.22), rgba(0, 0, 0, 0.25) 70%); }
+.vtmcb-disc .pic img { width: 40px; height: 40px; border: 0; object-fit: contain; }
+.vtmcb-disc .vtmcb-name { flex: 1 1 auto; display: flex; flex-direction: column; }
+.vtmcb-disc .vtmcb-name span { font-weight: bold; font-size: 1.08em; }
+.vtmcb-disc .vtmcb-name small { opacity: 0.75; }
+.vtmcb-disc .vtmcb-name a { cursor: pointer; }

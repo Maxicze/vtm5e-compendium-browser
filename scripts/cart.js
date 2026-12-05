@@ -13,7 +13,7 @@
  *  advantage  { uuid, dots, ownedId? }     Merit / Background / Loresheet level (Flaws are not bought)
  *  bloodPotency {}                         +1 dot
  */
-import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey } from "./rules.js";
+import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey, thinBloodDisciplines, bloodPotencyMax } from "./rules.js";
 import { L, F, traitLabel } from "./i18n.js";
 
 const ATTRIBUTE_KEYS = Object.values(ATTRIBUTES).flat();
@@ -95,6 +95,7 @@ export function evaluate(actor, cart, lookup) {
   const s = snapshot(actor);
   const out = [];
   let total = 0;
+  const thinAllowed = thinBloodDisciplines(actor);
 
   const checkPower = (entry, needed) => {
     if (!entry) return L("Err.missingEntry");
@@ -139,6 +140,7 @@ export function evaluate(actor, cart, lookup) {
         r.label = `${traitLabel("discipline", line.key)} ${"●".repeat(next)}`;
         r.detail = F("Cost.newLevel", { level: next, mult });
         if (next > 5) { r.error = L("Err.max5"); break; }
+        if (thinAllowed && !thinAllowed.has(line.key)) { r.error = L("Err.thinDiscipline"); break; }
         if (line.power) {
           const entry = lookup(line.power);
           r.powerName = entry?.name ?? "?";
@@ -206,8 +208,12 @@ export function evaluate(actor, cart, lookup) {
         const next = s.bloodPotency + 1;
         r.label = `${L("Trait.bloodPotency")} ${next}`;
         r.detail = F("Cost.newLevel", { level: next, mult: c.bloodPotency });
+        const cap = bloodPotencyMax(actor);
         if (next > 10) r.error = L("Err.max10");
-        else { s.bloodPotency = next; r.cost = next * c.bloodPotency; }
+        else if (next > cap.max) {
+          r.error = cap.generation == null ? F("Err.bpThin", { max: cap.max })
+            : F("Err.bpGeneration", { generation: cap.generation, max: cap.max });
+        } else { s.bloodPotency = next; r.cost = next * c.bloodPotency; }
         break;
       }
       default:

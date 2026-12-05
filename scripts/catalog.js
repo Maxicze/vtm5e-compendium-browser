@@ -257,6 +257,8 @@ class Catalog {
     }
     e.flawByName = flaw;
     this.#applyTags(e, f.browser);
+    if (e.category === "advantage" && e.kind === "merit"
+      && /^(zaplecze|backgrounds?)\b/i.test(e.group ?? e.folderPath[0] ?? "")) e.kind = "background";
     // Tagged as a Loresheet / Bloodline without the loresheet flags: the level comes from the tags.
     if (isSheet(e) && !e.loresheet) {
       const level = Number(e.level ?? e.dots) || 0;

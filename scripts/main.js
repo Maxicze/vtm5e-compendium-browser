@@ -1,6 +1,7 @@
 import { MODULE_ID, DEFAULT_COSTS, costs } from "./rules.js";
 import { catalog } from "./catalog.js";
 import { CompendiumBrowser } from "./browser.js";
+import { CreationPicker } from "./picker.js";
 import { L, esc } from "./i18n.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -78,6 +79,8 @@ Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = {
     open: (options = {}) => CompendiumBrowser.open(options),
     shop: (actor) => CompendiumBrowser.open({ actor }),
+    // Character creation (W.o.D.5e Character Creation Wizard): pick one step's free choices in the shop's window.
+    pick: (spec) => CreationPicker.pick(spec),
     reload: () => catalog.invalidate()
   };
 });

@@ -102,7 +102,10 @@ export class ProductCard extends ApplicationV2 {
 
     // Price for the chosen character
     let price;
-    if (!actor) {
+    if (this.browser.pickPrice) {
+      // Character creation picker (picker.js): free dots instead of XP.
+      price = this.browser.pickPrice(e, this.dots);
+    } else if (!actor) {
       price = `<div class="vtmcb-price none"><i class="fas fa-user-slash"></i> ${esc(L("Card.noActor"))}</div>`;
     } else {
       const o = this.browser.offer(e, { dots: this.dots ?? undefined });
@@ -208,6 +211,10 @@ export class ProductCard extends ApplicationV2 {
 
   static async #onAdd() {
     const e = this.entry;
+    if (this.browser.pickAdd) {
+      if (this.browser.pickAdd(e, this.dots)) ui.notifications.info(F("Pick.added", { name: e.name }));
+      return;
+    }
     const o = e && this.browser.offer(e, { dots: this.dots ?? undefined });
     if (!o?.ok) return;
     if (!(await this.browser.addLine(o.line))) return;

@@ -4,7 +4,7 @@
  * Experience tab) every entry gets a price and a cart button, and the "Traits" tab sells dots.
  */
 import { MODULE_ID, ZASOBY, WIZARD, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, norm, costs,
-  clanKey, clanDisciplines, disciplineMultiplier, CLAN_DISCIPLINES } from "./rules.js";
+  clanKey, clanDisciplines, disciplineMultiplier, thinBloodDisciplines, CLAN_DISCIPLINES } from "./rules.js";
 import { catalog, DISCIPLINE_ORDER, isSheet } from "./catalog.js";
 import { getCart, setCart, evaluate, checkout, requirementWarning } from "./cart.js";
 import { L, F, esc, traitLabel } from "./i18n.js";
@@ -13,6 +13,9 @@ import { ProductCard } from "./product.js";
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 /** Categories sold in the shop (filters "available" / "affordable" apply to them). */
 const SHOP_CATEGORIES = new Set(["discipline", "advantage", "loresheet", "bloodline"]);
+/** The Advantages category is shown as three tabs: Merits, Backgrounds and Flaws ("advantage:merit" …). */
+const ADV_KINDS = ["merit", "background", "flaw"];
+const navKey = (c) => (c.startsWith("advantage:") ? { category: "advantage", kind: c.slice(10) } : { category: c, kind: null });
 const dots = (n) => "●".repeat(Math.max(0, n || 0));
 const ring = (have, planned, max = 5) => {
   let s = "";
@@ -55,7 +58,11 @@ export class CompendiumBrowser extends ApplicationV2 {
   static open({ actor = null, category = null, discipline = null } = {}) {
     const app = foundry.applications.instances.get(this.DEFAULT_OPTIONS.id) ?? new this();
     if (actor !== undefined) app.actor = actor;
-    if (category) app.state.category = category;
+    if (category) {
+      const nk = navKey(category);
+      app.state.category = nk.category;
+      if (nk.category === "advantage") app.state.kinds = new Set([nk.kind ?? "merit"]);
+    }
     else if (actor) app.state.category = "traits";
     if (discipline) app.state.discipline = discipline;
     if (app.rendered) {
@@ -272,7 +279,7 @@ export class CompendiumBrowser extends ApplicationV2 {
   /* ----- left column: categories and filters ----- */
 
   #categories() {
-    const cats = ["clan", "discipline", "predator", "bloodPotency", "advantage", "loresheet", "bloodline"];
+    const cats = ["clan", "discipline", "predator", "bloodPotency", ...ADV_KINDS.map((k) => `advantage:${k}`), "loresheet", "bloodline"];
     if (Object.keys(this.handbookData ?? catalog.books).length) cats.push("handbooks");
     return this.actor ? ["traits", ...cats] : cats;
   }
@@ -293,13 +300,23 @@ export class CompendiumBrowser extends ApplicationV2 {
   #refreshNav() {
     const st = this.state;
     const counts = {};
-    for (const e of this.entries) if (this.#baseMatch(e)) counts[e.category] = (counts[e.category] ?? 0) + 1;
+    for (const e of this.entries) {
+      if (!this.#baseMatch(e)) continue;
+      const k = e.category === "advantage" ? `advantage:${e.kind}` : e.category;
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
     const icons = { traits: "fa-sliders", clan: "fa-users", discipline: "fa-hand-sparkles", predator: "fa-paw",
-      bloodPotency: "fa-droplet", advantage: "fa-scale-balanced", loresheet: "fa-scroll", bloodline: "fa-dna", handbooks: "fa-book-open" };
+      bloodPotency: "fa-droplet", "advantage:merit": "fa-star", "advantage:background": "fa-house-chimney",
+      "advantage:flaw": "fa-heart-crack", loresheet: "fa-scroll", bloodline: "fa-dna", handbooks: "fa-book-open" };
     counts.handbooks = this.#books().length;
+    const isActive = (c) => {
+      const { category, kind } = navKey(c);
+      return st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)));
+    };
+    const label = (c) => { const { kind } = navKey(c); return kind ? L(`Kind.${kind}`) : L(`Cat.${c}`); };
     this.#root.querySelector(".vtmcb-catbar").innerHTML = this.#categories().map((c) => `
-      <a data-action="category" data-category="${c}" class="${st.category === c ? "active" : ""} ${c === "traits" ? "traits" : ""}">
-        <i class="fas ${icons[c]}"></i><span>${esc(L(`Cat.${c}`))}</span>${c === "traits" ? "" : `<span class="count">${counts[c] ?? 0}</span>`}</a>`).join("");
+      <a data-action="category" data-category="${c}" class="${isActive(c) ? "active" : ""} ${c === "traits" ? "traits" : ""}">
+        <i class="fas ${icons[c]}"></i><span>${esc(label(c))}</span>${c === "traits" ? "" : `<span class="count">${counts[c] ?? 0}</span>`}</a>`).join("");
 
     const noFilters = st.category === "traits" || st.category === "handbooks";
     this.#root.classList.toggle("vtmcb-nofilters", noFilters);
@@ -319,8 +336,9 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   #filtersHTML() {
     const st = this.state;
-    const inCat = this.entries.filter((e) => e.category === st.category && this.#baseMatch(e));
-    const count = (fn) => (v) => inCat.filter((e) => fn(e, v)).length;
+    const inCat = this.entries.filter((e) => e.category === st.category && this.#baseMatch(e)
+      && (st.category !== "advantage" || !st.kinds.size || st.kinds.has(e.kind)));
+    const count =(fn) => (v) => inCat.filter((e) => fn(e, v)).length;
     let html = `<div class="vtmcb-filters"><h3><i class="fas fa-sliders"></i> ${esc(L("Filter.title"))}</h3>`;
     if (this.actor && SHOP_CATEGORIES.has(st.category)) {
       html += `<div class="vtmcb-switches">
@@ -340,7 +358,6 @@ export class CompendiumBrowser extends ApplicationV2 {
         (v) => pool.filter((e) => (e.level ?? 0) === v).length));
     }
     if (st.category === "advantage") {
-      html += this.#fgroup(L("Filter.kind"), this.#chips("kinds", ["merit", "background", "flaw"], (v) => L(`Kind.${v}`), st.kinds, count((e, v) => e.kind === v)));
       const groups = [...new Set(inCat.filter((e) => !st.kinds.size || st.kinds.has(e.kind)).map((e) => this.#topGroup(e)).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, game.i18n.lang));
       html += this.#fgroup(L("Filter.group"), `<select name="group"><option value="">${esc(L("Filter.all"))}</option>
@@ -375,7 +392,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (st.search) active.push(["search", "", `„${st.search}”`]);
     if (st.discipline) active.push(["discipline", "", traitLabel("discipline", st.discipline)]);
     for (const v of st.levels) active.push(["levels", v, st.category === "advantage" ? dots(+v) : v === "0" ? L("Filter.about") : `${L("Filter.level")} ${v}`]);
-    for (const v of st.kinds) active.push(["kinds", v, L(`Kind.${v}`)]);
+    if (st.category !== "advantage") for (const v of st.kinds) active.push(["kinds", v, L(`Kind.${v}`)]);
     if (st.group) active.push(["group", "", st.group]);
     if (st.loresheet) active.push(["loresheet", "", this.entries.find((e) => e.loresheet?.id === st.loresheet)?.loresheet.title ?? st.loresheet]);
     for (const v of st.books) active.push(["books", v, this.entries.find((e) => (e.book ?? e.bookLabel) === v)?.bookLabel || v]);
@@ -383,7 +400,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (st.affordableOnly && this.actor) active.push(["affordableOnly", "", L("Filter.affordable")]);
     const list = st.category !== "traits" && st.category !== "handbooks";
     return `<div class="vtmcb-toolbar">
-      <h2>${esc(L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
+      <h2>${esc(st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
       ${list ? `<div class="tools">
         <label>${esc(L("Filter.sort"))} <select name="sort">${["group", "name", "level", "book"].map((s) =>
           `<option value="${s}" ${st.sort === s ? "selected" : ""}>${esc(L(`Sort.${s}`))}</option>`).join("")}</select></label>
@@ -748,8 +765,11 @@ export class CompendiumBrowser extends ApplicationV2 {
         <small>${esc(F("Trait.clanLine", { clan: clanText }))} <a data-action="editClan" data-tooltip="${esc(L("Trait.editClanHint"))}"><i class="fas fa-pen"></i></a></small></h3>
       <p class="vtmcb-hint">${esc(F("Cost.disciplines", { clan: c.clanDiscipline, other: c.otherDiscipline, caitiff: c.caitiffDiscipline }))}</p><ul>`;
     const discs = [...DISCIPLINES].sort((a, b) => (now.disciplines[b] > 0) - (now.disciplines[a] > 0) || inClan.includes(b) - inClan.includes(a));
+    const thin = thinBloodDisciplines(actor);
+    if (thin) html += `<p class="vtmcb-hint"><i class="fas fa-droplet-slash"></i> ${esc(L("Trait.thinHint"))}</p>`;
     for (const d of discs) {
       if (d === "alchemy" && key !== "thinblood" && !now.disciplines.alchemy) continue;
+      if (thin && !thin.has(d)) continue;
       const mult = disciplineMultiplier(actor, d);
       const tag = ` <small class="${inClan.includes(d) ? "inclan" : ""}">×${mult}</small>`;
       html += row("discipline", d, traitLabel("discipline", d), now.disciplines[d], plan.disciplines[d], 5, tag);
@@ -872,9 +892,10 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   static #onCategory(event, target) {
     const st = this.state;
-    if (st.category === target.dataset.category) return;
-    st.category = target.dataset.category;
-    st.levels = new Set(); st.kinds = new Set(); st.group = ""; st.books = new Set();
+    const { category, kind } = navKey(target.dataset.category);
+    if (st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)))) return;
+    st.category = category;
+    st.levels = new Set(); st.kinds = new Set(kind ? [kind] : []); st.group = ""; st.books = new Set();
     this.#refreshNav();
     this.#refreshList();
   }
@@ -1069,7 +1090,9 @@ export class CompendiumBrowser extends ApplicationV2 {
   }
 
   static #onResetFilters() {
-    Object.assign(this.state, { search: "", inDescriptions: false, books: new Set(), kinds: new Set(), levels: new Set(),
+    // On the Advantages tabs the kind is the tab itself: keep it.
+    const kinds = this.state.category === "advantage" ? new Set(this.state.kinds) : new Set();
+    Object.assign(this.state, { search: "", inDescriptions: false, books: new Set(), kinds, levels: new Set(),
       discipline: "", group: "", loresheet: "", sort: "group", buyableOnly: false, affordableOnly: false, showEN: true });
     this.#refreshAll();
   }

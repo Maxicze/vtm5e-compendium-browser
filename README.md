@@ -1,4 +1,4 @@
-# Maxicze's VtM5e Compendium Browser & XP Shop
+# W.o.D.5e Compendium Browser & XP Shop
 
 Moduł do Foundry VTT v13 (system **wod5e**). Wygodna przeglądarka wszystkiego, co jest w kompendiach Wampira 5e,
 oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcznika.
@@ -6,8 +6,8 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
 ## Przeglądarka
 
 - **Otwieranie:** przycisk **Przeglądarka kompendium** na górze zakładki Przedmioty (Items).
-- Zakładki: Klany, Dyscypliny i rytuały, Typy Drapieżnictwa, Moc Krwi, Zalety/Zaplecze/Wady, Karty Fabuły.
-- Filtry: Dyscyplina (np. tylko Animalizm), poziom 1–5 i opis Dyscypliny, rodzaj (Zalety / Zaplecze / Wady),
+- Zakładki: Klany, Dyscypliny i rytuały, Typy Drapieżnictwa, Moc Krwi, **Zalety**, **Zaplecze**, **Wady**, Karty Fabuły, Linie Krwi, Podręczniki.
+- Filtry: Dyscyplina (np. tylko Animalizm), poziom 1–5 i opis Dyscypliny,
   grupa (folder), liczba kropek, konkretna Karta Fabuły i jej poziom, **źródło (książka)**.
 - Sortowanie: grupami, A–Z, po poziomie/kropkach, po źródle i stronie. Wyszukiwanie po polsku i angielsku (opcjonalnie w opisach).
 - **PL / EN** w nagłówku. W widoku polskim wpisy bez polskiego tłumaczenia (np. Gehenna War) są pokazywane po angielsku,
@@ -22,7 +22,7 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
 
 - **Otwieranie:** link **Sklep PD** obok wbudowanego „Spend Experience” w zakładce Doświadczenie karty wampira,
   albo wybór postaci w nagłówku przeglądarki. Po skończeniu kreatora postaci (`vtm5e-character-wizard`) sklep
-  otwiera się sam, a do historii trafia startowe PD z podręcznika (Nowonarodzony 15, Ancilla 35).
+  otwiera się sam, a do historii trafia startowe PD z podręcznika (Dziecię i Słaba Krew 0, Nowonarodzony 15, Ancilla 35).
 - Zakładka **Cechy**: Atrybuty, Umiejętności, Specjalizacje, Dyscypliny i Moc Krwi z ceną następnej kropki.
 - W zakładkach Dyscyplin, Zalet i Kart Fabuły każdy wpis ma cenę dla tej postaci albo powód, dla którego nie da się go kupić
   (za mały poziom Dyscypliny, brak Amalgamatu, postać już to ma, Wady nie są kupowane za PD).
@@ -47,6 +47,11 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
 | Atut (Zaleta, Zaplecze, poziom Karty Fabuły) | 3 za kropkę |
 | Moc Krwi | nowy poziom × 10 |
 
+Ograniczenia z podręcznika:
+- **Moc Krwi** nie przekroczy maksimum dla pokolenia z karty (s. 214: 13.–12. pokolenie 3, 11.–10. 4, 9. 5 … 4. 10;
+  Słaba Krew 0, s. 215). Wyżej tylko przez diablerie i zmianę pokolenia na karcie.
+- **Słaba Krew** kupuje tylko Alchemię Słabej Krwi i Dyscypliny, w których ma już kropki (np. z Bliskości Dyscypliny).
+
 Narrator może zmienić tabelę (Ustawienia modułu → **Sklep: koszty PD**) i pozwolić na zakupy na minusie.
 Dyscypliny klanowe wynikają z klanu na karcie; dla klanu, którego sklep nie rozpozna, albo przy zasadach domowych
 można je ustawić ręcznie (ołówek w zakładce Cechy).
@@ -59,4 +64,11 @@ api.open();                                  // przeglądarka
 api.open({ category: "discipline", discipline: "animalism" });
 api.shop(actor);                             // sklep dla postaci
 api.reload();                                // wczytaj kompendia od nowa
+await api.pick(spec);                        // okno wyboru dla kreatora postaci (wady, zalety, dyscypliny, moce)
 ```
+
+## Kreator postaci
+
+Gdy aktywny jest też `vtm5e-character-wizard` (V 1.0.0+), kreator wybiera Wady, Zalety, Dyscypliny i moce w oknie
+sklepu ograniczonym do jednej zakładki, z budżetem darmowych kropek (np. 2 kropki Wad, 7 kropek Zalet,
+Dyscypliny klanowe ●● i ●). Bez sklepu kreator działa sam, na własnych formularzach.

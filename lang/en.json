@@ -121,7 +121,10 @@
       "amalgam": "Needs Amalgam: {discipline} {level}.",
       "powerLevel": "A level {level} power needs that many Discipline dots.",
       "max5": "5 dots is the maximum.",
+      "thinDiscipline": "Thin-bloods may only raise Thin-Blood Alchemy and Disciplines they already have (e.g. from Discipline Affinity).",
       "max10": "10 is the maximum.",
+      "bpGeneration": "Generation {generation}: Blood Potency can go no higher than {max}. Only diablerie raises the limit (corebook pp. 214–215).",
+      "bpThin": "Thin-bloods always have Blood Potency 0. Only diablerie up to 13th Generation raises it (corebook p. 215).",
       "specialtyName": "Type the Specialty's name.",
       "specialtySkill": "A Specialty needs at least 1 dot in the Skill.",
       "specialtyOwned": "The character already has this Specialty.",
@@ -152,7 +155,8 @@
       "clanUnknown": "unknown",
       "clanLine": "clan: {clan}",
       "editClanHint": "Change which Disciplines are in-clan for this character",
-      "powerHint": "A dot bought here gives a free power slot: pick the power in the cart, or buy one from the Disciplines tab."
+      "powerHint": "A dot bought here gives a free power slot: pick the power in the cart, or buy one from the Disciplines tab.",
+      "thinHint": "Thin-blood: only Thin-Blood Alchemy and Disciplines the character already has dots in can be bought."
     },
     "Cart": {
       "pickActor": "Pick a character at the top of the window (or open the shop from the sheet's Experience tab) to spend XP.",
@@ -321,6 +325,49 @@
       "adding": "You are adding a dot from another one: {sheet}.",
       "understood": "I understand, the Storyteller agreed",
       "add": "Add to cart"
+    },
+    "Pick": {
+      "title": "Character creation: {name} – {step}",
+      "for": "Character creation: {name}",
+      "mode": {
+        "flaws": "Flaws",
+        "advantages": "Merits & Backgrounds",
+        "thinblood": "Thin-blood Merits & Flaws",
+        "disciplines": "Discipline dots",
+        "powers": "Discipline powers"
+      },
+      "help": {
+        "flaws": "Pick Flaws worth exactly {n} dots. Flaws from your Predator Type don't count towards this.",
+        "advantages": "Spend {n} free dots on Merits, Backgrounds or Loresheet levels. Advantages from your Predator Type don't count towards this.",
+        "thinBanned": "A thin-blood can't take Bonding, Mawla, Retainers or Status at character creation.",
+        "thinblood": "Take one to three Thin-blood Merits and the same number of Thin-blood Flaws. They have no dots and don't count towards the 7 / 2.",
+        "disciplines": "Click the dots: one Discipline at ●●, another at ●. Gold dots come from your Predator Type or Merits.",
+        "powers": "Each Discipline dot gives one power of at most that level. Blood Sorcery also gives one free level-1 Ritual."
+      },
+      "free": "Free at character creation",
+      "add": "Pick",
+      "added": "Picked: {name}",
+      "picked": "Picked",
+      "already": "Already picked.",
+      "overBudget": "Not enough free dots left ({left}).",
+      "left": "{left} of {n} dots left",
+      "freeDots": "Free dots",
+      "flawDots": "Flaw dots",
+      "tbPairs": "Thin-blood pairs",
+      "tbStatus": "Merits: {m} · Flaws: {f}",
+      "tbMax": "Three at most.",
+      "thinBanned": "Not available to a thin-blood at character creation.",
+      "slotsFull": "All free powers of this Discipline are picked.",
+      "levelOrder": "Level too high: each dot gives a power of at most its own level.",
+      "extraDots": "+{n} from Predator Type / Merits",
+      "about": "About",
+      "discHint": "The dots work like on the character sheet. Click the last filled dot to take it away.",
+      "chosen": "Picked",
+      "empty": "Nothing picked yet.",
+      "complete": "Everything is handed out by the rules.",
+      "incomplete": "Not everything is handed out yet – you can come back later.",
+      "confirm": "Confirm and return to the wizard",
+      "cancel": "Cancel"
     }
   }
 }

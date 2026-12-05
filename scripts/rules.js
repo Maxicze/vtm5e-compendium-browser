@@ -108,6 +108,38 @@ export function clanDisciplines(actor) {
   return CLAN_DISCIPLINES[clanKey(actor)] ?? [];
 }
 
+/**
+ * Thin-bloods may raise only Thin-Blood Alchemy and Disciplines they already have
+ * (Discipline Affinity, or one gained in play). Null = no limit (not thin-blooded,
+ * or the Storyteller set the character's Disciplines by hand).
+ */
+export function thinBloodDisciplines(actor) {
+  if (clanKey(actor) !== "thinblood" || Array.isArray(actor?.getFlag(MODULE_ID, "clanDisciplines"))) return null;
+  const allowed = new Set(["alchemy"]);
+  for (const [k, v] of Object.entries(actor.system?.disciplines ?? {})) if (Number(v?.value) > 0) allowed.add(k);
+  return allowed;
+}
+
+/** Highest Blood Potency per generation (corebook p. 214); thin-bloods (14th–16th) stay at 0 (p. 215). */
+const BP_MAX = [[3, 10], [4, 10], [5, 9], [6, 8], [7, 7], [8, 6], [9, 5], [11, 4], [13, 3], [16, 0]];
+
+/** The character's generation as a number, from the sheet header (free text such as "13" or "13th"); null if unknown. */
+export function generationOf(actor) {
+  for (const v of [actor?.system?.headers?.generation, actor?.system?.blood?.generation]) {
+    const n = parseInt(String(v ?? "").match(/\d+/)?.[0], 10);
+    if (n > 0) return n;
+  }
+  return null;
+}
+
+/** Blood Potency cap: { max, generation }. Unknown generation: thin-bloods 0, others 10. */
+export function bloodPotencyMax(actor) {
+  const generation = generationOf(actor);
+  if (generation == null) return { max: clanKey(actor) === "thinblood" ? 0 : 10, generation: null };
+  const row = BP_MAX.find(([g]) => generation <= g);
+  return { max: row ? row[1] : 0, generation };
+}
+
 /** XP multiplier for raising a Discipline. */
 export function disciplineMultiplier(actor, disc) {
   const c = costs();

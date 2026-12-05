@@ -121,7 +121,10 @@
       "amalgam": "Wymaga Amalgamatu: {discipline} {level}.",
       "powerLevel": "Moc z poziomu {level} wymaga tylu kropek Dyscypliny.",
       "max5": "Maksimum to 5 kropek.",
+      "thinDiscipline": "Wampir Słabej Krwi może rozwijać tylko Alchemię Słabej Krwi i Dyscypliny, które już ma (np. z Zalety Bliskość Dyscypliny).",
       "max10": "Maksimum to 10.",
+      "bpGeneration": "Pokolenie {generation}: najwyższa możliwa Moc Krwi to {max}. Wyżej tylko przez diablerie (podręcznik s. 214–215).",
+      "bpThin": "Wampir Słabej Krwi ma zawsze Moc Krwi 0. Podniesie ją tylko diablerie do 13. pokolenia (podręcznik s. 215).",
       "specialtyName": "Wpisz nazwę Specjalizacji.",
       "specialtySkill": "Specjalizacja wymaga co najmniej 1 kropki w Umiejętności.",
       "specialtyOwned": "Postać już ma tę Specjalizację.",
@@ -152,7 +155,8 @@
       "clanUnknown": "nieznany",
       "clanLine": "klan: {clan}",
       "editClanHint": "Zmień, które Dyscypliny są klanowe dla tej postaci",
-      "powerHint": "Kropka kupiona tutaj daje wolne miejsce na moc: wybierz ją w koszyku albo kup moc z zakładki Dyscypliny."
+      "powerHint": "Kropka kupiona tutaj daje wolne miejsce na moc: wybierz ją w koszyku albo kup moc z zakładki Dyscypliny.",
+      "thinHint": "Słaba Krew: do kupienia tylko Alchemia Słabej Krwi i Dyscypliny, w których postać ma już kropki."
     },
     "Cart": {
       "pickActor": "Wybierz postać na górze okna (albo otwórz sklep z zakładki Doświadczenie na karcie), żeby kupować za PD.",
@@ -321,6 +325,49 @@
       "adding": "Dodajesz kropkę z innej: {sheet}.",
       "understood": "Rozumiem, Narrator się zgodził",
       "add": "Dodaj do koszyka"
+    },
+    "Pick": {
+      "title": "Kreator postaci: {name} – {step}",
+      "for": "Kreator postaci: {name}",
+      "mode": {
+        "flaws": "Wady",
+        "advantages": "Zalety i Zaplecze",
+        "thinblood": "Zalety i Wady Słabej Krwi",
+        "disciplines": "Kropki Dyscyplin",
+        "powers": "Moce Dyscyplin"
+      },
+      "help": {
+        "flaws": "Wybierz Wady za dokładnie {n} kropek. Wady z Typu Drapieżnictwa nie liczą się do tej puli.",
+        "advantages": "Rozdaj {n} darmowych kropek na Zalety, Zaplecze lub poziomy Kart Fabuły. Zalety z Typu Drapieżnictwa nie liczą się do tej puli.",
+        "thinBanned": "Wampir Słabej Krwi nie może przy tworzeniu wziąć Więzi, Mauli, Sług ani Statusu.",
+        "thinblood": "Weź od 1 do 3 Zalet Słabej Krwi i tyle samo Wad Słabej Krwi. Nie mają kropek i nie liczą się do puli 7 / 2.",
+        "disciplines": "Kliknij kropki: jedna Dyscyplina na ●●, druga na ●. Złote kropki pochodzą z Typu Drapieżnictwa lub Zalet.",
+        "powers": "Każda kropka Dyscypliny daje jedną moc na poziomie nie wyższym niż ta kropka. Magia Krwi daje też jeden darmowy Rytuał 1. poziomu."
+      },
+      "free": "Za darmo przy tworzeniu postaci",
+      "add": "Wybierz",
+      "added": "Wybrano: {name}",
+      "picked": "Wybrane",
+      "already": "Już wybrane.",
+      "overBudget": "Za mało wolnych kropek (zostało {left}).",
+      "left": "Zostało {left} z {n} kropek",
+      "freeDots": "Darmowe kropki",
+      "flawDots": "Kropki Wad",
+      "tbPairs": "Pary Słabej Krwi",
+      "tbStatus": "Zalety: {m} · Wady: {f}",
+      "tbMax": "Najwyżej 3 takie pozycje.",
+      "thinBanned": "Niedostępne dla wampira Słabej Krwi przy tworzeniu postaci.",
+      "slotsFull": "Wszystkie darmowe moce tej Dyscypliny są już wybrane.",
+      "levelOrder": "Za wysoki poziom: każda kropka daje moc najwyżej swojego poziomu.",
+      "extraDots": "+{n} z Typu Drapieżnictwa / Zalet",
+      "about": "O Dyscyplinie",
+      "discHint": "Kropki pokazują Dyscyplinę jak na karcie postaci. Kliknij ostatnią zaznaczoną kropkę, by ją zdjąć.",
+      "chosen": "Wybrane",
+      "empty": "Nic jeszcze nie wybrano.",
+      "complete": "Wszystko rozdane zgodnie z zasadami.",
+      "incomplete": "Jeszcze nie wszystko rozdane – możesz wrócić później.",
+      "confirm": "Zatwierdź i wróć do kreatora",
+      "cancel": "Anuluj"
     }
   }
 }

@@ -1,6 +1,6 @@
 # Ukryte tagi dla przeglądarki kompendium i sklepu PD
 
-Moduł `vtm5e-compendium-browser` (Maxicze's VtM5e Compendium Browser & XP Shop) przy pierwszym otwarciu
+Moduł `vtm5e-compendium-browser` (W.o.D.5e Compendium Browser & XP Shop) przy pierwszym otwarciu
 sam przegląda **wszystkie** kompendia przedmiotów (Item) systemu wod5e. Nowe podręczniki i nowe pakiety
 pokażą się bez zmian w kodzie sklepu. Większość rzeczy zgaduje sam (typ przedmiotu, `featuretype`,
 kropki w nazwie, „Wada:”, „Amalgamat:”), ale tagi poniżej pozwalają to powiedzieć wprost i sklep wtedy
