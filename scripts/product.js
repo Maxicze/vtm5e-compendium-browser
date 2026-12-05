@@ -84,8 +84,8 @@ export class ProductCard extends ApplicationV2 {
     } else if (e.category === "advantage") {
       meta.push(L(`Kind.${e.kind}`));
       if (e.group) meta.push(e.group);
-    } else if (e.category === "loresheet") {
-      meta.push(L("Cat.loresheet"), e.loresheet.title);
+    } else if (e.category === "loresheet" || e.category === "bloodline") {
+      meta.push(L(`Cat.${e.category}`), e.loresheet?.title ?? "");
     } else meta.push(L(`Cat.${e.category}`));
     const dotsText = e.noDots ? L("UI.noDots") : e.dots ? dots(e.dots)
       : e.dotChoices ? `${dots(e.dotChoices[0])} – ${dots(e.dotChoices.at(-1))}` : e.variableDots ? "● – ●●●●●" : "";
@@ -152,7 +152,7 @@ export class ProductCard extends ApplicationV2 {
       spec.push([L("Filter.kind"), L(`Kind.${e.kind}`)]);
       if (e.group) spec.push([L("Filter.group"), e.group]);
     }
-    if (e.category === "loresheet") spec.push([L("Filter.loresheet"), e.loresheet.title]);
+    if ((e.category === "loresheet" || e.category === "bloodline") && e.loresheet) spec.push([L(e.category === "bloodline" ? "Filter.bloodline" : "Filter.loresheet"), e.loresheet.title]);
     if (dotsText && e.category !== "discipline") spec.push([L("Filter.dots"), dotsText]);
     if (needs.length) spec.push([L("Card.needs"), needs.join(" · "), "needs"]);
     if (e.tags?.length) spec.push([L("Card.tags"), e.tags.join(", ")]);
@@ -210,7 +210,7 @@ export class ProductCard extends ApplicationV2 {
     const e = this.entry;
     const o = e && this.browser.offer(e, { dots: this.dots ?? undefined });
     if (!o?.ok) return;
-    await this.browser.addLine(o.line);
+    if (!(await this.browser.addLine(o.line))) return;
     ui.notifications.info(F("Card.added", { name: e.name, cost: o.cost }));
   }
 

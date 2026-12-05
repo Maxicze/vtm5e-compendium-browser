@@ -15,7 +15,10 @@ const INDEX_FIELDS = ["folder", "system.description", "system.discipline", "syst
 const ITEM_TYPES = new Set(["clan", "power", "feature", "predatorType", "resonance"]);
 
 /** Category of an entry, as shown in the browser's left column. */
-export const CATEGORIES = ["clan", "discipline", "predator", "bloodPotency", "advantage", "loresheet"];
+export const CATEGORIES = ["clan", "discipline", "predator", "bloodPotency", "advantage", "loresheet", "bloodline"];
+
+/** Loresheets and Bloodlines work the same way: a whole page plus levels bought like a Background. */
+export const isSheet = (e) => e.category === "loresheet" || e.category === "bloodline";
 
 function packLang(pack) {
   return pack.metadata.flags?.lang ?? pack.metadata.name.slice(0, 2);
@@ -236,8 +239,8 @@ class Catalog {
         e.kind = "intro";
         e.discipline = f.disciplineIntro;
         e.level = 0;
-      } else if (f.loresheet || f.loresheetPage || /karty-fabuly|loresheets/.test(pack.metadata.name)) {
-        e.category = "loresheet";
+      } else if (f.loresheet || f.loresheetPage || /karty-fabuly|loresheets|linie-krwi|bloodlines/.test(pack.metadata.name)) {
+        e.category = f.bloodline || /linie-krwi|bloodlines/.test(pack.metadata.name) ? "bloodline" : "loresheet";
         e.loresheet = f.loresheet ? { id: f.loresheet.id, level: f.loresheet.level, whole: false }
           : { id: f.loresheetPage ?? raw.folder, level: 0, whole: true };
         e.level = e.loresheet.level;
@@ -254,6 +257,12 @@ class Catalog {
     }
     e.flawByName = flaw;
     this.#applyTags(e, f.browser);
+    // Tagged as a Loresheet / Bloodline without the loresheet flags: the level comes from the tags.
+    if (isSheet(e) && !e.loresheet) {
+      const level = Number(e.level ?? e.dots) || 0;
+      e.loresheet = { id: f.loresheetPage ?? e.folderPath.join("/") ?? raw.folder, level, whole: !level };
+      e.dots ??= level || null;
+    }
     return e;
   }
 
@@ -290,11 +299,11 @@ class Catalog {
 
   /** Loresheet level entries get the name of their whole Loresheet (for grouping and the filter). */
   #linkLoresheets(entries) {
-    const sheets = entries.filter((e) => e.category === "loresheet");
+    const sheets = entries.filter((e) => isSheet(e) && e.loresheet);
     const titles = new Map();
     for (const e of sheets) {
       if (e.loresheet.whole) {
-        titles.set(e.loresheet.id, e.name.replace(/\s*[–-]\s*(cała karta|whole loresheet).*$/i, "").trim());
+        titles.set(e.loresheet.id, e.name.replace(/\s*[–-]\s*(cała karta|cała linia krwi|whole loresheet|whole bloodline).*$/i, "").trim());
       }
     }
     for (const e of sheets) {

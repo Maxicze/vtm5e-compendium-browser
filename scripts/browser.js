@@ -5,12 +5,14 @@
  */
 import { MODULE_ID, ZASOBY, WIZARD, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, norm, costs,
   clanKey, clanDisciplines, disciplineMultiplier, CLAN_DISCIPLINES } from "./rules.js";
-import { catalog, DISCIPLINE_ORDER } from "./catalog.js";
+import { catalog, DISCIPLINE_ORDER, isSheet } from "./catalog.js";
 import { getCart, setCart, evaluate, checkout, requirementWarning } from "./cart.js";
 import { L, F, esc, traitLabel } from "./i18n.js";
 import { ProductCard } from "./product.js";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
+/** Categories sold in the shop (filters "available" / "affordable" apply to them). */
+const SHOP_CATEGORIES = new Set(["discipline", "advantage", "loresheet", "bloodline"]);
 const dots = (n) => "●".repeat(Math.max(0, n || 0));
 const ring = (have, planned, max = 5) => {
   let s = "";
@@ -44,7 +46,8 @@ export class CompendiumBrowser extends ApplicationV2 {
       goToPage: CompendiumBrowser.#onGoToPage,
       setView: CompendiumBrowser.#onSetView,
       toggleCart: CompendiumBrowser.#onToggleCart,
-      dropFilter: CompendiumBrowser.#onDropFilter
+      dropFilter: CompendiumBrowser.#onDropFilter,
+      toggleSheet: CompendiumBrowser.#onToggleSheet
     }
   };
 
@@ -80,6 +83,8 @@ export class CompendiumBrowser extends ApplicationV2 {
     loresheet: "",
     sort: "group",
     buyableOnly: false,
+    affordableOnly: false,
+    openSheets: new Set(),
     selected: null,
     view: localStorage.getItem("vtmcb.view") === "list" ? "list" : "grid",
     cartOpen: true
@@ -267,7 +272,7 @@ export class CompendiumBrowser extends ApplicationV2 {
   /* ----- left column: categories and filters ----- */
 
   #categories() {
-    const cats = ["clan", "discipline", "predator", "bloodPotency", "advantage", "loresheet"];
+    const cats = ["clan", "discipline", "predator", "bloodPotency", "advantage", "loresheet", "bloodline"];
     if (Object.keys(this.handbookData ?? catalog.books).length) cats.push("handbooks");
     return this.actor ? ["traits", ...cats] : cats;
   }
@@ -290,7 +295,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     const counts = {};
     for (const e of this.entries) if (this.#baseMatch(e)) counts[e.category] = (counts[e.category] ?? 0) + 1;
     const icons = { traits: "fa-sliders", clan: "fa-users", discipline: "fa-hand-sparkles", predator: "fa-paw",
-      bloodPotency: "fa-droplet", advantage: "fa-scale-balanced", loresheet: "fa-scroll", handbooks: "fa-book-open" };
+      bloodPotency: "fa-droplet", advantage: "fa-scale-balanced", loresheet: "fa-scroll", bloodline: "fa-dna", handbooks: "fa-book-open" };
     counts.handbooks = this.#books().length;
     this.#root.querySelector(".vtmcb-catbar").innerHTML = this.#categories().map((c) => `
       <a data-action="category" data-category="${c}" class="${st.category === c ? "active" : ""} ${c === "traits" ? "traits" : ""}">
@@ -317,9 +322,12 @@ export class CompendiumBrowser extends ApplicationV2 {
     const inCat = this.entries.filter((e) => e.category === st.category && this.#baseMatch(e));
     const count = (fn) => (v) => inCat.filter((e) => fn(e, v)).length;
     let html = `<div class="vtmcb-filters"><h3><i class="fas fa-sliders"></i> ${esc(L("Filter.title"))}</h3>`;
-    const buyable = this.actor && (st.category === "discipline" || st.category === "advantage")
-      ? `<label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="buyableOnly" ${st.buyableOnly ? "checked" : ""}> ${esc(L("Filter.buyable"))}</label>` : "";
-    html += buyable;
+    if (this.actor && SHOP_CATEGORIES.has(st.category)) {
+      html += `<div class="vtmcb-switches">
+        <label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="buyableOnly" ${st.buyableOnly ? "checked" : ""}> ${esc(L("Filter.buyable"))}</label>
+        <label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="affordableOnly" ${st.affordableOnly ? "checked" : ""}> ${esc(L("Filter.affordable"))}</label>
+      </div>`;
+    }
 
     if (st.category === "discipline") {
       const present = new Set(inCat.map((e) => e.discipline));
@@ -339,10 +347,10 @@ export class CompendiumBrowser extends ApplicationV2 {
         ${groups.map((g) => `<option value="${esc(g)}" ${st.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>`);
       html += this.#fgroup(L("Filter.dots"), this.#chips("levels", [1, 2, 3, 4, 5], (v) => dots(v), st.levels));
     }
-    if (st.category === "loresheet") {
+    if (isSheet({ category: st.category })) {
       const sheets = [...new Map(inCat.map((e) => [e.loresheet.id, e.loresheet.title])).entries()]
         .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang));
-      html += this.#fgroup(L("Filter.loresheet"), `<select name="loresheet"><option value="">${esc(L("Filter.all"))}</option>
+      html += this.#fgroup(L(st.category === "bloodline" ? "Filter.bloodline" : "Filter.loresheet"), `<select name="loresheet"><option value="">${esc(L("Filter.all"))}</option>
         ${sheets.map(([id, t]) => `<option value="${esc(id)}" ${st.loresheet === id ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`);
       html += this.#fgroup(L("Filter.level"), this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.wholeSheet") : dots(v)), st.levels));
     }
@@ -372,6 +380,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (st.loresheet) active.push(["loresheet", "", this.entries.find((e) => e.loresheet?.id === st.loresheet)?.loresheet.title ?? st.loresheet]);
     for (const v of st.books) active.push(["books", v, this.entries.find((e) => (e.book ?? e.bookLabel) === v)?.bookLabel || v]);
     if (st.buyableOnly && this.actor) active.push(["buyableOnly", "", L("Filter.buyable")]);
+    if (st.affordableOnly && this.actor) active.push(["affordableOnly", "", L("Filter.affordable")]);
     const list = st.category !== "traits" && st.category !== "handbooks";
     return `<div class="vtmcb-toolbar">
       <h2>${esc(L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
@@ -400,7 +409,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       case "name": return "";
       case "book": return e.bookLabel || L("UI.noBook");
       case "level":
-        if (e.category === "advantage" || e.category === "loresheet") return e.dots ? dots(e.dots) : L("UI.variable");
+        if (e.category === "advantage" || isSheet(e)) return e.dots ? dots(e.dots) : L("UI.variable");
         return e.level != null ? F("UI.levelN", { level: e.level }) : "";
       default:
         if (e.category === "discipline") {
@@ -408,7 +417,7 @@ export class CompendiumBrowser extends ApplicationV2 {
           return e.kind === "intro" ? d : `${d} · ${F("UI.levelN", { level: e.level })}`;
         }
         if (e.category === "advantage") return e.group ?? (e.folderPath.join(" / ") || L(`Kind.${e.kind}`));
-        if (e.category === "loresheet") return e.loresheet.title;
+        if (isSheet(e)) return e.loresheet.title;
         return "";
     }
   }
@@ -426,12 +435,14 @@ export class CompendiumBrowser extends ApplicationV2 {
       if (st.group) list = list.filter((e) => this.#topGroup(e) === st.group);
       if (st.levels.size) list = list.filter((e) => (e.noDots ? [] : e.dotChoices ?? (e.dots ? [e.dots] : [1, 2, 3, 4, 5])).some((d) => st.levels.has(String(d))));
     }
-    if (st.category === "loresheet") {
+    if (isSheet({ category: st.category })) {
       if (st.loresheet) list = list.filter((e) => e.loresheet.id === st.loresheet);
       if (st.levels.size) list = list.filter((e) => st.levels.has(String(e.loresheet.level)));
     }
-    if (this.actor && st.buyableOnly && (st.category === "discipline" || st.category === "advantage")) {
-      list = list.filter((e) => this.offer(e)?.ok);
+    if (this.actor && (st.buyableOnly || st.affordableOnly) && SHOP_CATEGORIES.has(st.category)) {
+      // "Available": the character may buy it at all; "affordable": also within the XP left after the cart.
+      const left = st.affordableOnly ? evaluate(this.actor, getCart(this.actor), this.lookup).after : Infinity;
+      list = list.filter((e) => { const o = this.offer(e); return o?.ok && o.cost <= left; });
     }
 
     const discOrder = (d) => { const i = DISCIPLINE_ORDER.indexOf(d); return i < 0 ? 99 : i; };
@@ -443,7 +454,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       book: (a, b) => (a.bookLabel || "").localeCompare(b.bookLabel || "") || (a.page ?? 0) - (b.page ?? 0) || byName(a, b),
       group: (a, b) => {
         if (a.category === "discipline") return discOrder(a.discipline) - discOrder(b.discipline) || level(a) - level(b) || byName(a, b);
-        if (a.category === "loresheet") return a.loresheet.title.localeCompare(b.loresheet.title, game.i18n.lang) || a.loresheet.level - b.loresheet.level;
+        if (isSheet(a)) return a.loresheet.title.localeCompare(b.loresheet.title, game.i18n.lang) || a.loresheet.level - b.loresheet.level;
         if (a.category === "bloodPotency") return level(a) - level(b);
         return this.#groupLabel(a).localeCompare(this.#groupLabel(b), game.i18n.lang) || (a.dots ?? 0) - (b.dots ?? 0) || byName(a, b);
       }
@@ -463,6 +474,11 @@ export class CompendiumBrowser extends ApplicationV2 {
     }
     const grid = this.state.view === "grid";
     let html = this.#toolbarHTML(list.length) + `<ul class="${grid ? "vtmcb-grid" : "vtmcb-rows"}">`;
+    if (isSheet({ category: this.state.category }) && this.state.sort === "group") {
+      box.innerHTML = html + this.#sheetsHTML(list, grid) + "</ul>";
+      box.scrollTop = scroll;
+      return;
+    }
     let last = null;
     for (const e of list) {
       const g = this.#groupLabel(e);
@@ -474,6 +490,53 @@ export class CompendiumBrowser extends ApplicationV2 {
     box.scrollTop = scroll;
   }
 
+  /**
+   * Loresheets / Bloodlines folded: one bar per sheet that opens to its levels.
+   * While searching or filtering, a sheet opens by itself to show the levels that matched.
+   */
+  #sheetsHTML(list, grid) {
+    const st = this.state;
+    const filtering = !!(st.search || st.levels.size || st.buyableOnly || st.affordableOnly);
+    const sheets = new Map();
+    for (const e of list) {
+      const id = e.loresheet.id;
+      if (!sheets.has(id)) sheets.set(id, { id, levels: [] });
+      if (!e.loresheet.whole) sheets.get(id).levels.push(e);
+    }
+    const all = this.entries.filter((e) => e.category === st.category && e.loresheet);
+    let html = "";
+    for (const sh of sheets.values()) {
+      const mine = all.filter((e) => e.loresheet.id === sh.id);
+      const head = mine.find((e) => e.loresheet.whole) ?? null;
+      const first = mine.find((e) => !e.loresheet.whole) ?? head;
+      const total = mine.filter((e) => !e.loresheet.whole).length;
+      if ((st.buyableOnly || st.affordableOnly) && !sh.levels.length) continue;
+      const open = st.openSheets.has(sh.id) || (filtering && sh.levels.length > 0);
+      const clans = (head ?? first)?.clans;
+      const owned = this.actor && mine.some((e) => this.owned(e));
+      html += `<li class="vtmcb-sheet ${open ? "open" : ""} ${head && st.selected === head.uuid ? "selected" : ""}" data-action="toggleSheet" data-sheet="${esc(sh.id)}" ${head ? `data-uuid="${head.uuid}" draggable="true"` : ""}>
+        <i class="fas fa-chevron-right chev"></i>
+        <img src="${esc((head ?? first).img)}" alt="">
+        <div class="vtmcb-name"><span>${esc(first.loresheet.title)}</span>
+          <small>${esc([clans?.length ? clans.map((k) => traitLabel("clan", k)).join(", ") : "", (head ?? first).bookLabel].filter(Boolean).join(" · "))}</small></div>
+        ${owned ? `<span class="rb owned"><i class="fas fa-check"></i> ${esc(L("UI.mine"))}</span>` : ""}
+        ${(head ?? first).fallback ? `<span class="vtmcb-badge en">EN</span>` : ""}
+        <span class="count" data-tooltip="${esc(L("Filter.levelsHint"))}">${esc(F("UI.levelsN", { n: filtering && !st.openSheets.has(sh.id) ? `${sh.levels.length}/${total}` : total }))}</span>
+      </li>`;
+      if (open) {
+        const levels = st.openSheets.has(sh.id) && !filtering ? mine.filter((e) => !e.loresheet.whole) : sh.levels;
+        // Under its bar a level needs no sheet name ("Bahari ••• Rytuał" -> "••• Rytuał"); levels go 1 to 5.
+        const lv = (e) => Number(e.loresheet.level || e.level || e.dots) || 0;
+        for (const e of [...levels].sort((x, y) => lv(x) - lv(y))) {
+          const cut = e.name.replace(/^[^•●]*(?=[•●])/, "").trim();
+          const short = cut && cut !== e.name ? { ...e, name: cut } : e;
+          html += grid ? this.#tileHTML(short) : this.#rowHTML(short);
+        }
+      }
+    }
+    return html || `<li class="vtmcb-empty">${esc(L("UI.nothing"))}</li>`;
+  }
+
   #subline(e) {
     const sub = [];
     if (e.category === "discipline") {
@@ -482,7 +545,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     } else if (e.category === "advantage") {
       sub.push(L(`Kind.${e.kind}`));
       if (e.folderPath.length) sub.push(e.folderPath.at(-1));
-    } else if (e.category === "loresheet") {
+    } else if (isSheet(e)) {
       sub.push(e.loresheet.whole ? L("Filter.wholeSheet") : e.loresheet.title);
     }
     return sub.join(" · ");
@@ -529,7 +592,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     } else if (e.category === "advantage") {
       sub.push(L(`Kind.${e.kind}`));
       if (e.folderPath.length) sub.push(e.folderPath.at(-1));
-    } else if (e.category === "loresheet") {
+    } else if (isSheet(e)) {
       sub.push(e.loresheet.whole ? L("Filter.wholeSheet") : e.loresheet.title);
     }
     const badges = [];
@@ -589,8 +652,8 @@ export class CompendiumBrowser extends ApplicationV2 {
       if (e.kind === "flaw") return { ok: false, reason: L("Err.flaw") };
       const owned = this.actor.items.find((i) => i._stats?.compendiumSource === e.uuid);
       line = { kind: "advantage", uuid: e.uuid, dots: chosen ?? e.dots ?? e.dotChoices?.[0] ?? 1, ownedId: owned?.id ?? null };
-    } else if (e.category === "loresheet") {
-      if (e.loresheet.whole) return null;
+    } else if (isSheet(e)) {
+      if (!e.loresheet || e.loresheet.whole) return null;
       line = { kind: "advantage", uuid: e.uuid, dots: e.loresheet.level || 1 };
     } else return null;
 
@@ -598,14 +661,48 @@ export class CompendiumBrowser extends ApplicationV2 {
     const r = res.lines.at(-1);
     if (r.error) return { ok: false, reason: r.error };
     const hint = [r.label + (r.powerName ? `: ${r.powerName}` : ""), r.detail, r.warn].filter(Boolean).join(" — ");
-    return { ok: true, cost: r.cost, hint, line, label: r.label, detail: r.detail, warn: r.warn, powerName: r.powerName };
+    return { ok: true, cost: r.cost, hint, line, label: r.label, detail: r.detail, warn: r.warn, powerName: r.powerName, otherLoresheet: r.otherLoresheet ?? null };
   }
 
+  /** @returns {Promise<boolean>} false when the player backed out of the warning. */
   async addLine(line) {
     const cart = getCart(this.actor);
+    const check = evaluate(this.actor, [...cart, line], this.lookup).lines.at(-1);
+    if (check?.otherLoresheet && !(await this.#confirmOtherLoresheet(check))) return false;
     cart.push({ id: foundry.utils.randomID(8), ...line });
     await setCart(this.actor, cart);
     this.bumpCart();
+    return true;
+  }
+
+  /** A dot of a second Loresheet goes to the cart only after the player ticks "I understand". */
+  async #confirmOtherLoresheet(r) {
+    const entry = this.lookup(r.uuid);
+    const content = `<div class="vtmcb-alert">
+        <p><i class="fas fa-triangle-exclamation"></i> <b>${esc(L("Lore.note"))}</b> ${esc(L("Lore.rule"))}</p>
+        <p>${esc(F("Lore.has", { name: this.actor.name, sheet: r.otherLoresheet }))}<br>
+          ${esc(F("Lore.adding", { sheet: entry?.loresheet?.title ?? r.label }))}</p>
+        <label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="understood"> ${esc(L("Lore.understood"))}</label>
+      </div>`;
+    const ok = await DialogV2.wait({
+      window: { title: L("Lore.title"), icon: "fas fa-triangle-exclamation" },
+      classes: ["vtmcb-confirm"],
+      content,
+      rejectClose: false,
+      render: (event, dialog) => {
+        const el = dialog.element ?? dialog;
+        const box = el.querySelector("[name=understood]");
+        const yes = el.querySelector("[data-action=add]");
+        if (!box || !yes) return;
+        yes.disabled = true;
+        box.addEventListener("change", () => { yes.disabled = !box.checked; });
+      },
+      buttons: [
+        { action: "add", label: L("Lore.add"), icon: "fas fa-cart-plus", callback: (ev, button) => !!button.form.querySelector("[name=understood]")?.checked },
+        { action: "cancel", label: L("ClanDlg.cancel"), icon: "fas fa-times", default: true, callback: () => false }
+      ]
+    });
+    return ok === true;
   }
 
   #traitsHTML() {
@@ -749,6 +846,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       case "inDescriptions": st.inDescriptions = el.checked; this.#refreshNav(); this.#refreshList(); break;
       case "showEN": st.showEN = el.checked; this.#refreshNav(); this.#refreshList(); break;
       case "buyableOnly": st.buyableOnly = el.checked; this.#refreshList(); break;
+      case "affordableOnly": st.affordableOnly = el.checked; this.#refreshList(); break;
       case "discipline": st.discipline = el.value; this.#refreshList(); break;
       case "group": st.group = el.value; this.#refreshList(); break;
       case "loresheet": st.loresheet = el.value; this.#refreshList(); break;
@@ -798,6 +896,18 @@ export class CompendiumBrowser extends ApplicationV2 {
       if (set.has(v)) set.delete(v); else set.add(v);
     }
     this.#refreshNav();
+    this.#refreshList();
+  }
+
+  /** A Loresheet / Bloodline bar: open or close its levels and show the whole sheet in the shop card. */
+  static #onToggleSheet(event, target) {
+    const id = target.dataset.sheet;
+    const open = this.state.openSheets;
+    if (open.has(id)) open.delete(id); else open.add(id);
+    if (target.dataset.uuid) {
+      this.state.selected = target.dataset.uuid;
+      ProductCard.show(this, target.dataset.uuid);
+    }
     this.#refreshList();
   }
 
@@ -960,7 +1070,7 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   static #onResetFilters() {
     Object.assign(this.state, { search: "", inDescriptions: false, books: new Set(), kinds: new Set(), levels: new Set(),
-      discipline: "", group: "", loresheet: "", sort: "group", buyableOnly: false, showEN: true });
+      discipline: "", group: "", loresheet: "", sort: "group", buyableOnly: false, affordableOnly: false, showEN: true });
     this.#refreshAll();
   }
 

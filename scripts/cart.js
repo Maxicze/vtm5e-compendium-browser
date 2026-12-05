@@ -13,7 +13,7 @@
  *  advantage  { uuid, dots, ownedId? }     Merit / Background / Loresheet level (Flaws are not bought)
  *  bloodPotency {}                         +1 dot
  */
-import { MODULE_ID, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey } from "./rules.js";
+import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey } from "./rules.js";
 import { L, F, traitLabel } from "./i18n.js";
 
 const ATTRIBUTE_KEYS = Object.values(ATTRIBUTES).flat();
@@ -59,6 +59,9 @@ export function snapshot(actor) {
   s.advantages = new Map(actor.items.filter((i) => i.type === "feature")
     .map((i) => [i._stats?.compendiumSource ?? `name:${i.name}`, i]));
   s.cartAdvantages = new Set();
+  // The one Loresheet a character may have (V5: a single Loresheet, any of its levels).
+  const sheetItem = actor.items.find((i) => { const f = i.flags?.[ZASOBY]; return f?.loresheet && !f.bloodline && f.browser?.category !== "bloodline"; });
+  s.loresheet = sheetItem ? { id: sheetItem.flags[ZASOBY].loresheet.id, name: sheetItem.name } : null;
   return s;
 }
 
@@ -182,11 +185,21 @@ export function evaluate(actor, cart, lookup) {
         else if (entry.purchasable === false) r.error = L("Err.notPurchasable");
         else if (entry.noDots) r.error = L("Err.noDots");
         else if (s.cartAdvantages.has(line.uuid)) r.error = L("Err.inCart");
+        else if (entry.category === "bloodline" && entry.clans?.length && !entry.clans.includes(clanKey(actor))) {
+          r.error = F("Err.bloodlineClan", { clans: entry.clans.map((k) => traitLabel("clan", k)).join(", ") });
+        }
         // Owned: only an advantage with variable dots can be raised (e.g. Resources ●● -> ●●●).
         else if (s.advantages.has(line.uuid) && (!line.ownedId || !entry.variableDots)) r.error = L("Err.ownedAdvantage");
         else if (entry.xpCost != null) { r.cost = entry.xpCost; r.detail = L("Cost.fixed"); }
         else r.cost = dots * c.advantage;
-        if (!r.error) s.cartAdvantages.add(line.uuid);
+        // A second Loresheet is allowed only in special cases / with the Storyteller's approval: a warning, not an error.
+        if (!r.error && entry.category === "loresheet" && entry.loresheet && s.loresheet && s.loresheet.id !== entry.loresheet.id) {
+          r.otherLoresheet = s.loresheet.name;
+        }
+        if (!r.error) {
+          s.cartAdvantages.add(line.uuid);
+          if (entry.category === "loresheet" && entry.loresheet && !s.loresheet) s.loresheet = { id: entry.loresheet.id, name: entry.loresheet.title ?? entry.name };
+        }
         break;
       }
       case "bloodPotency": {
@@ -203,6 +216,7 @@ export function evaluate(actor, cart, lookup) {
     // Tagged requirements only warn: the Storyteller has the last word.
     const tagged = lookup(line.power ?? line.uuid);
     if (tagged && !r.error) r.warn = requirementWarning(actor, tagged, s);
+    if (r.otherLoresheet) r.warn = [F("Warn.otherLoresheet", { name: r.otherLoresheet }), r.warn].filter(Boolean).join(" ");
     if (!r.error) total += r.cost;
     out.push(r);
   }

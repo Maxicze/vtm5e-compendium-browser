@@ -275,3 +275,22 @@ button.vtmcb-open { flex: 1 1 100%; }
 .vtmcb-card .vtmcb-desc { margin: 0; }
 .vtmcb-card footer { display: flex; gap: 0.4rem; padding-top: 0.5rem; border-top: 1px solid var(--vtmcb-line); }
 .vtmcb-card footer button { flex: 0 0 auto; width: auto; }
+
+/* Loresheets / Bloodlines folded into bars */
+.vtmcb-sheet { grid-column: 1 / -1; list-style: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.7rem; cursor: pointer;
+  border-radius: var(--vtmcb-radius); background: var(--vtmcb-surface); border: 1px solid var(--vtmcb-line); border-left: 4px solid var(--vtmcb-red); }
+.vtmcb-rows .vtmcb-sheet { border-radius: 0; margin: 0; }
+.vtmcb-sheet:hover { background: var(--vtmcb-red-soft); }
+.vtmcb-sheet.selected { box-shadow: 0 0 0 2px var(--vtmcb-red-soft); }
+.vtmcb-sheet .chev { transition: transform 0.15s ease; opacity: 0.7; width: 1rem; text-align: center; }
+.vtmcb-sheet.open .chev { transform: rotate(90deg); }
+.vtmcb-sheet img { width: 36px; height: 36px; flex: 0 0 36px; border: 0; object-fit: contain; }
+.vtmcb-sheet .vtmcb-name > span { font-size: 1.08em; }
+.vtmcb-sheet .count { flex: 0 0 auto; font-size: 0.85em; padding: 0.05rem 0.55rem; border-radius: 999px; background: var(--vtmcb-surface-2); }
+.vtmcb-sheet .rb { font-size: 0.8em; padding: 0 0.45rem; border-radius: 999px; }
+.vtmcb-sheet .rb.owned { background: var(--vtmcb-green); color: #fff; }
+.vtmcb-switches { display: flex; flex-direction: column; gap: 0.3rem; }
+.vtmcb-alert { display: flex; flex-direction: column; gap: 0.5rem; }
+.vtmcb-alert p { margin: 0; }
+.vtmcb-alert > p:first-child { padding: 0.5rem 0.7rem; border-left: 3px solid #d99a1e; background: rgba(217, 154, 30, 0.12); }
+.vtmcb-alert > p:first-child i { color: #d99a1e; }

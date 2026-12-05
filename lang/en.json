@@ -42,7 +42,8 @@
       "view": {
         "grid": "Tiles",
         "list": "List"
-      }
+      },
+      "levelsN": "{n} levels"
     },
     "XP": {
       "available": "XP available:",
@@ -66,14 +67,15 @@
       "bloodPotency": "Blood Potency",
       "advantage": "Merits, Backgrounds & Flaws",
       "loresheet": "Loresheets",
-      "handbooks": "Handbooks"
+      "handbooks": "Handbooks",
+      "bloodline": "Bloodlines"
     },
     "Filter": {
       "discipline": "Discipline",
       "all": "All",
       "level": "Level",
       "about": "about",
-      "buyable": "Only what can be bought now",
+      "buyable": "Available to my character",
       "kind": "Kind",
       "group": "Group",
       "dots": "Dots",
@@ -85,7 +87,10 @@
       "sort": "Sort",
       "reset": "Clear filters",
       "title": "Filters",
-      "clearAll": "Clear all"
+      "clearAll": "Clear all",
+      "bloodline": "Bloodline",
+      "affordable": "Affordable with my XP",
+      "levelsHint": "Click to show the levels"
     },
     "Kind": {
       "merit": "Merits",
@@ -126,11 +131,13 @@
       "notPurchasable": "This is not bought with XP.",
       "inCart": "Already in the cart.",
       "ownedAdvantage": "The character already has this Advantage.",
-      "noDots": "Thin-blood Merits and Flaws have no dots and are not bought with XP (a Merit balances a Flaw; the Storyteller decides)."
+      "noDots": "Thin-blood Merits and Flaws have no dots and are not bought with XP (a Merit balances a Flaw; the Storyteller decides).",
+      "bloodlineClan": "This Bloodline is only for clan: {clans}."
     },
     "Warn": {
       "clans": "Only for clan: {clans}.",
-      "requires": "Needs: {trait} {level}."
+      "requires": "Needs: {trait} {level}.",
+      "otherLoresheet": "This character already has a Loresheet: {name}. A second one is taken only in special cases or with the Storyteller’s approval."
     },
     "Trait": {
       "bloodPotency": "Blood Potency",
@@ -305,6 +312,15 @@
       "desc": "Description",
       "category": "Category",
       "tags": "Tags"
+    },
+    "Lore": {
+      "title": "A second Loresheet",
+      "note": "Note:",
+      "rule": "a character may take more than one Loresheet only in special cases or with the Storyteller’s approval.",
+      "has": "{name} already has a Loresheet (or has one in the cart): {sheet}.",
+      "adding": "You are adding a dot from another one: {sheet}.",
+      "understood": "I understand, the Storyteller agreed",
+      "add": "Add to cart"
     }
   }
 }

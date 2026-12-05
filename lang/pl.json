@@ -42,7 +42,8 @@
       "view": {
         "grid": "Kafelki",
         "list": "Lista"
-      }
+      },
+      "levelsN": "{n} poz."
     },
     "XP": {
       "available": "Dostępne PD:",
@@ -66,14 +67,15 @@
       "bloodPotency": "Moc Krwi",
       "advantage": "Zalety, Zaplecze i Wady",
       "loresheet": "Karty Fabuły",
-      "handbooks": "Podręczniki"
+      "handbooks": "Podręczniki",
+      "bloodline": "Linie Krwi"
     },
     "Filter": {
       "discipline": "Dyscyplina",
       "all": "Wszystkie",
       "level": "Poziom",
       "about": "opis",
-      "buyable": "Tylko możliwe do kupienia teraz",
+      "buyable": "Dostępne dla postaci",
       "kind": "Rodzaj",
       "group": "Grupa",
       "dots": "Kropki",
@@ -85,7 +87,10 @@
       "sort": "Sortowanie",
       "reset": "Wyczyść filtry",
       "title": "Filtry",
-      "clearAll": "Wyczyść wszystko"
+      "clearAll": "Wyczyść wszystko",
+      "bloodline": "Linia Krwi",
+      "affordable": "Stać mnie (za posiadane PD)",
+      "levelsHint": "Kliknij, żeby rozwinąć poziomy"
     },
     "Kind": {
       "merit": "Zalety",
@@ -126,11 +131,13 @@
       "notPurchasable": "Tego nie kupuje się za PD.",
       "inCart": "Ta pozycja już jest w koszyku.",
       "ownedAdvantage": "Postać już ma ten Atut.",
-      "noDots": "Zalety i Wady słabej krwi nie mają kropek i nie kupuje się ich za PD (Zaleta równoważy Wadę, decyduje Narrator)."
+      "noDots": "Zalety i Wady słabej krwi nie mają kropek i nie kupuje się ich za PD (Zaleta równoważy Wadę, decyduje Narrator).",
+      "bloodlineClan": "Ta Linia Krwi jest tylko dla klanu: {clans}."
     },
     "Warn": {
       "clans": "Tylko dla klanu: {clans}.",
-      "requires": "Wymaga: {trait} {level}."
+      "requires": "Wymaga: {trait} {level}.",
+      "otherLoresheet": "Postać ma już Kartę Fabuły: {name}. Drugą bierze się tylko w szczególnych przypadkach albo za zgodą Narratora."
     },
     "Trait": {
       "bloodPotency": "Moc Krwi",
@@ -305,6 +312,15 @@
       "desc": "Opis",
       "category": "Kategoria",
       "tags": "Tagi"
+    },
+    "Lore": {
+      "title": "Druga Karta Fabuły",
+      "note": "Uwaga:",
+      "rule": "więcej niż jedną Kartę Fabuły można kupić tylko w szczególnych przypadkach albo za zgodą Narratora.",
+      "has": "{name} ma już Kartę Fabuły (albo ma ją w koszyku): {sheet}.",
+      "adding": "Dodajesz kropkę z innej: {sheet}.",
+      "understood": "Rozumiem, Narrator się zgodził",
+      "add": "Dodaj do koszyka"
     }
   }
 }
