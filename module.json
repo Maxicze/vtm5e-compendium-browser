@@ -1,0 +1,58 @@
+{
+  "id": "vtm5e-compendium-browser",
+  "title": "Maxicze's VtM5e Compendium Browser & XP Shop",
+  "description": "A browser for everything in the Vampire 5e compendiums (Clans, Disciplines by level, Rituals, Predator Types, Merits, Backgrounds, Flaws, Loresheets) with filters by book, kind and level, in Polish or English. Opened for a character it becomes an XP shop: plan purchases in a cart with costs from the V5 rules, then confirm. Works with Maxicze's VtM5e – Zasoby (PL + EN) and the Character Creation Wizard.",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "Maxicze",
+      "url": "https://github.com/Maxicze"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.351"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "wod5e",
+        "type": "system",
+        "compatibility": {}
+      }
+    ],
+    "recommends": [
+      {
+        "id": "maxicze-vtm5e-zasoby",
+        "type": "module",
+        "reason": "Polish and English compendiums with sources and handbook pages"
+      },
+      {
+        "id": "vtm5e-character-wizard",
+        "type": "module",
+        "reason": "Create the character first, then spend its starting XP in the shop"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/browser.css"
+  ],
+  "languages": [
+    {
+      "lang": "pl",
+      "name": "Polski",
+      "path": "lang/pl.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://github.com/Maxicze/vtm5e-compendium-browser",
+  "manifest": "https://github.com/Maxicze/vtm5e-compendium-browser/releases/latest/download/module.json",
+  "download": "https://github.com/Maxicze/vtm5e-compendium-browser/releases/download/v1.0.0/vtm5e-compendium-browser.zip"
+}

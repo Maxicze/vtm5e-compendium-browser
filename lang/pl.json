@@ -1,0 +1,292 @@
+{
+  "VTMCB": {
+    "Title": {
+      "browser": "Przeglądarka kompendium",
+      "shop": "Sklep PD: {name}"
+    },
+    "UI": {
+      "search": "Szukaj (po polsku lub angielsku)…",
+      "inDescriptions": "w opisach",
+      "inDescriptionsHint": "Szukaj też w treści opisów",
+      "lang": {
+        "pl": "Wpisy po polsku (brakujące po angielsku)",
+        "en": "Wpisy po angielsku"
+      },
+      "noActor": "— tylko przeglądanie —",
+      "shopFor": "Sklep: {name}",
+      "loading": "Wczytywanie kompendiów…",
+      "nothing": "Nic nie pasuje do filtrów.",
+      "noCompendium": "Nie znaleziono kompendiów przedmiotów systemu wod5e.",
+      "shown": "Wpisów: {n}",
+      "levelN": "poziom {level}",
+      "amalgam": "Amalgamat: {discipline} {level}",
+      "page": "s.",
+      "fallbackHint": "Brak polskiego tłumaczenia, pokazano wersję angielską",
+      "owned": "Postać już to ma",
+      "noBook": "Bez źródła",
+      "variable": "Zmienna liczba kropek",
+      "pick": "Wybierz wpis z listy, żeby zobaczyć opis.",
+      "openSource": "Otwórz źródło",
+      "addToCart": "Do koszyka",
+      "openSheet": "Otwórz kartę",
+      "dragHint": "Wpis z listy możesz przeciągnąć na kartę postaci",
+      "noDescription": "Brak opisu.",
+      "openBrowser": "Przeglądarka kompendium",
+      "openShop": "Sklep PD",
+      "openShopHint": "Zaplanuj i kup rozwój postaci za punkty doświadczenia (koszty z podręcznika)",
+      "noDots": "bez kropek"
+    },
+    "XP": {
+      "available": "Dostępne PD:",
+      "availableHint": "Tak jak w zakładce Doświadczenie: wpisy z historii plus pole starego licznika",
+      "cart": "W koszyku:",
+      "after": "Zostanie:",
+      "short": "PD"
+    },
+    "Banner": {
+      "noClan": "Postać nie ma klanu. Koszt Dyscyplin liczony jest jak dla Dyscyplin pozaklanowych.",
+      "wizard": "Otwórz kreator postaci",
+      "unknownClan": "Nie rozpoznano klanu postaci, więc nie wiadomo, które Dyscypliny są klanowe.",
+      "setClanDisc": "Ustaw Dyscypliny klanowe"
+    },
+    "Cat": {
+      "traits": "Cechy (sklep)",
+      "clan": "Klany",
+      "discipline": "Dyscypliny i rytuały",
+      "predator": "Typy Drapieżnictwa",
+      "bloodPotency": "Moc Krwi",
+      "advantage": "Zalety, Zaplecze i Wady",
+      "loresheet": "Karty Fabuły",
+      "handbooks": "Podręczniki"
+    },
+    "Filter": {
+      "discipline": "Dyscyplina",
+      "all": "Wszystkie",
+      "level": "Poziom",
+      "about": "opis",
+      "buyable": "Tylko możliwe do kupienia teraz",
+      "kind": "Rodzaj",
+      "group": "Grupa",
+      "dots": "Kropki",
+      "loresheet": "Karta Fabuły",
+      "wholeSheet": "cała karta",
+      "book": "Źródło",
+      "showEN": "Pokaż wpisy bez tłumaczenia (EN)",
+      "showENHint": "Wpisy, których nie ma w polskim kompendium, np. z Gehenna War",
+      "sort": "Sortowanie",
+      "reset": "Wyczyść filtry"
+    },
+    "Kind": {
+      "merit": "Zalety",
+      "background": "Zaplecze",
+      "flaw": "Wady"
+    },
+    "Sort": {
+      "group": "Grupami",
+      "name": "Nazwa A–Z",
+      "level": "Poziom / kropki",
+      "book": "Źródło i strona"
+    },
+    "Cost": {
+      "newLevel": "nowy poziom {level} × {mult}",
+      "specialty": "nowa Specjalizacja",
+      "free": "wolne miejsce na moc (bez kosztu)",
+      "freeShort": "0",
+      "ritual": "poziom {level} × {mult}",
+      "advantage": "{dots} kr. × {mult}",
+      "fixed": "stały koszt",
+      "perLevel": "nowy poziom × {mult}",
+      "flat": "{cost} PD",
+      "disciplines": "Klanowa: nowy poziom × {clan}, inna × {other}, Pariasa × {caitiff}. Każda kropka daje jedną moc na tym poziomie lub niższym."
+    },
+    "Err": {
+      "missingEntry": "Nie znaleziono wpisu w kompendium.",
+      "ownedPower": "Postać już ma tę moc.",
+      "amalgam": "Wymaga Amalgamatu: {discipline} {level}.",
+      "powerLevel": "Moc z poziomu {level} wymaga tylu kropek Dyscypliny.",
+      "max5": "Maksimum to 5 kropek.",
+      "max10": "Maksimum to 10.",
+      "specialtyName": "Wpisz nazwę Specjalizacji.",
+      "specialtySkill": "Specjalizacja wymaga co najmniej 1 kropki w Umiejętności.",
+      "specialtyOwned": "Postać już ma tę Specjalizację.",
+      "noFreeSlot": "Brak wolnego miejsca na moc. Kup kolejną kropkę Dyscypliny.",
+      "needs": "Wymaga: {discipline} {level}.",
+      "flaw": "Wad nie kupuje się za PD.",
+      "notPurchasable": "Tego nie kupuje się za PD.",
+      "inCart": "Ta pozycja już jest w koszyku.",
+      "ownedAdvantage": "Postać już ma ten Atut.",
+      "noDots": "Zalety i Wady słabej krwi nie mają kropek i nie kupuje się ich za PD (Zaleta równoważy Wadę, decyduje Narrator)."
+    },
+    "Warn": {
+      "clans": "Tylko dla klanu: {clans}.",
+      "requires": "Wymaga: {trait} {level}."
+    },
+    "Trait": {
+      "bloodPotency": "Moc Krwi",
+      "attributes": "Atrybuty",
+      "physical": "Fizyczne",
+      "social": "Społeczne",
+      "mental": "Umysłowe",
+      "skills": "Umiejętności",
+      "specialty": "Nowa Specjalizacja",
+      "specialtyName": "Nazwa Specjalizacji",
+      "disciplines": "Dyscypliny",
+      "clanUnknown": "nieznany",
+      "clanLine": "klan: {clan}",
+      "editClanHint": "Zmień, które Dyscypliny są klanowe dla tej postaci",
+      "powerHint": "Kropka kupiona tutaj daje wolne miejsce na moc: wybierz ją w koszyku albo kup moc z zakładki Dyscypliny."
+    },
+    "Cart": {
+      "pickActor": "Wybierz postać na górze okna (albo otwórz sklep z zakładki Doświadczenie na karcie), żeby kupować za PD.",
+      "title": "Koszyk",
+      "empty": "Koszyk jest pusty. Dodawaj rzeczy przyciskami z ceną.",
+      "choosePower": "— wybierz moc (można później) —",
+      "raiseOwned": "(podniesienie posiadanej)",
+      "up": "Wyżej (kolejność zmienia koszty)",
+      "remove": "Usuń z koszyka",
+      "notEnough": "Za mało PD na cały koszyk.",
+      "hasErrors": "Pozycje z błędem ({n}) nie zostaną kupione.",
+      "clear": "Wyczyść",
+      "checkout": "Kup",
+      "clearConfirm": "Usunąć wszystko z koszyka?",
+      "skipped": "Pominięte zostaną pozycje z błędem: {n}.",
+      "confirmTitle": "Potwierdź zakupy: {name}",
+      "confirmText": "Kupić te rzeczy? PD zostaną wydane i zapisane w historii doświadczenia.",
+      "done": "Kupiono {n} poz. za {xp} PD dla: {name}.",
+      "failed": "Nie udało się kupić: {error}"
+    },
+    "ClanDlg": {
+      "hint": "Zaznacz Dyscypliny klanowe tej postaci (koszt × 5). Pozostałe kosztują × 7.",
+      "default": "Domyślne dla klanu {clan} są zaznaczone, jeśli nic nie zmieniano.",
+      "title": "Dyscypliny klanowe: {name}",
+      "save": "Zapisz",
+      "reset": "Przywróć domyślne",
+      "cancel": "Anuluj"
+    },
+    "History": {
+      "entry": "Sklep: {what}"
+    },
+    "Settings": {
+      "language": {
+        "Name": "Język wpisów w przeglądarce",
+        "Hint": "Automatycznie = jak język Foundry. Wpisy bez polskiego tłumaczenia są zawsze pokazywane po angielsku.",
+        "auto": "Automatycznie"
+      },
+      "allowDebt": {
+        "Name": "Sklep: zakupy na minusie",
+        "Hint": "Pozwól kupić koszyk, nawet jeśli postać ma za mało PD."
+      },
+      "costs": {
+        "Name": "Sklep: koszty PD",
+        "Label": "Zmień koszty",
+        "Hint": "Tabela kosztów cech (domyślnie z podręcznika głównego).",
+        "Title": "Koszty punktów doświadczenia",
+        "Text": "Domyślne wartości są z tabeli Kosztów Cech z podręcznika głównego (s. 151). Zmień je, jeśli w kronice obowiązują inne zasady.",
+        "Reset": "Przywróć z podręcznika",
+        "Save": "Zapisz"
+      }
+    },
+    "CostName": {
+      "attribute": "Atrybut (nowy poziom ×)",
+      "skill": "Umiejętność (nowy poziom ×)",
+      "specialty": "Nowa Specjalizacja",
+      "clanDiscipline": "Dyscyplina klanowa (nowy poziom ×)",
+      "otherDiscipline": "Inna Dyscyplina (nowy poziom ×)",
+      "caitiffDiscipline": "Dyscyplina Pariasa (nowy poziom ×)",
+      "ritual": "Rytuał / Ceremonia (poziom ×)",
+      "formula": "Formuła słabej krwi (poziom ×)",
+      "advantage": "Atut (za kropkę)",
+      "bloodPotency": "Moc Krwi (nowy poziom ×)"
+    },
+    "Attr": {
+      "strength": "Siła",
+      "dexterity": "Zręczność",
+      "stamina": "Kondycja",
+      "charisma": "Charyzma",
+      "manipulation": "Manipulacja",
+      "composure": "Opanowanie",
+      "intelligence": "Inteligencja",
+      "wits": "Spryt",
+      "resolve": "Determinacja"
+    },
+    "Skill": {
+      "athletics": "Wysportowanie",
+      "brawl": "Walka wręcz",
+      "craft": "Rzemiosło",
+      "drive": "Prowadzenie pojazdów",
+      "firearms": "Strzelanie",
+      "larceny": "Kradzież",
+      "melee": "Broń biała",
+      "stealth": "Krycie się",
+      "survival": "Sztuka przetrwania",
+      "animalken": "Rozumienie zwierząt",
+      "etiquette": "Etykieta",
+      "insight": "Intuicja",
+      "intimidation": "Zastraszanie",
+      "leadership": "Zdolności przywódcze",
+      "performance": "Występy publiczne",
+      "persuasion": "Perswazja",
+      "streetwise": "Cwaniactwo",
+      "subterfuge": "Przebiegłość",
+      "academics": "Wykształcenie",
+      "awareness": "Spostrzegawczość",
+      "finance": "Finanse",
+      "investigation": "Śledztwo",
+      "medicine": "Medycyna",
+      "occult": "Okultyzm",
+      "politics": "Polityka",
+      "science": "Nauka",
+      "technology": "Technika"
+    },
+    "Clan": {
+      "banuhaqim": "Banu Haqim",
+      "brujah": "Brujah",
+      "gangrel": "Gangrel",
+      "hecata": "Hecata",
+      "lasombra": "Lasombra",
+      "malkavian": "Malkavian",
+      "ministry": "Ministerium",
+      "nosferatu": "Nosferatu",
+      "ravnos": "Ravnos",
+      "salubri": "Salubri",
+      "toreador": "Toreador",
+      "tremere": "Tremere",
+      "tzimisce": "Tzimisce",
+      "ventrue": "Ventrue",
+      "caitiff": "Caitiff",
+      "thinblood": "Słaba Krew"
+    },
+    "Disc": {
+      "animalism": "Animalizm",
+      "auspex": "Nadwrażliwość",
+      "celerity": "Przyspieszenie",
+      "dominate": "Dominacja",
+      "fortitude": "Odporność",
+      "obfuscate": "Niewidoczność",
+      "potence": "Potencja",
+      "presence": "Prezencja",
+      "protean": "Transformacja",
+      "sorcery": "Magia Krwi",
+      "oblivion": "Zapomnienie",
+      "alchemy": "Alchemia Słabej Krwi",
+      "rituals": "Rytuały Magii Krwi",
+      "ceremonies": "Ceremonie Zapomnienia"
+    },
+    "Books": {
+      "hint": "Kliknij tytuł, żeby czytać dalej od miejsca, w którym skończyłeś, albo wpisz numer strony z podręcznika i naciśnij Enter.",
+      "resume": "Otwórz (wróć do miejsca, w którym skończyłeś czytać)",
+      "page": "Strona",
+      "goTo": "Przejdź do strony podręcznika"
+    },
+    "Card": {
+      "title": "Karta sklepu",
+      "noActor": "Wybierz postać w przeglądarce (albo otwórz sklep z karty postaci), żeby zobaczyć cenę.",
+      "inCart": "W koszyku",
+      "after": "Po zakupie (z koszykiem) {name} zostanie {xp} PD",
+      "dots": "Ile kropek",
+      "notForSale": "Tylko do czytania: tego nie kupuje się za PD.",
+      "needs": "Wymaga:",
+      "added": "Dodano do koszyka: {name} ({cost} PD)"
+    }
+  }
+}

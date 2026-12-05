@@ -1,0 +1,292 @@
+{
+  "VTMCB": {
+    "Title": {
+      "browser": "Compendium Browser",
+      "shop": "XP Shop: {name}"
+    },
+    "UI": {
+      "search": "Search…",
+      "inDescriptions": "in descriptions",
+      "inDescriptionsHint": "Also search description text",
+      "lang": {
+        "pl": "Polish entries (English where missing)",
+        "en": "English entries"
+      },
+      "noActor": "— browse only —",
+      "shopFor": "Shop: {name}",
+      "loading": "Loading compendiums…",
+      "nothing": "Nothing matches the filters.",
+      "noCompendium": "No wod5e Item compendiums found.",
+      "shown": "Entries: {n}",
+      "levelN": "level {level}",
+      "amalgam": "Amalgam: {discipline} {level}",
+      "page": "p.",
+      "fallbackHint": "No Polish translation, English shown",
+      "owned": "The character already has this",
+      "noBook": "No source",
+      "variable": "Variable dots",
+      "pick": "Pick an entry to read it.",
+      "openSource": "Open source",
+      "addToCart": "Add to cart",
+      "openSheet": "Open sheet",
+      "dragHint": "Drag an entry from the list onto a character sheet",
+      "noDescription": "No description.",
+      "openBrowser": "Compendium Browser",
+      "openShop": "XP Shop",
+      "openShopHint": "Plan and buy character advancement with XP (costs from the corebook)",
+      "noDots": "no dots"
+    },
+    "XP": {
+      "available": "XP available:",
+      "availableHint": "Same as the Experience tab: history entries plus the legacy field",
+      "cart": "In cart:",
+      "after": "Left:",
+      "short": "XP"
+    },
+    "Banner": {
+      "noClan": "This character has no clan. Disciplines are priced as out-of-clan.",
+      "wizard": "Open the character wizard",
+      "unknownClan": "The character's clan is not recognised, so in-clan Disciplines are unknown.",
+      "setClanDisc": "Set in-clan Disciplines"
+    },
+    "Cat": {
+      "traits": "Traits (shop)",
+      "clan": "Clans",
+      "discipline": "Disciplines & Rituals",
+      "predator": "Predator Types",
+      "bloodPotency": "Blood Potency",
+      "advantage": "Merits, Backgrounds & Flaws",
+      "loresheet": "Loresheets",
+      "handbooks": "Handbooks"
+    },
+    "Filter": {
+      "discipline": "Discipline",
+      "all": "All",
+      "level": "Level",
+      "about": "about",
+      "buyable": "Only what can be bought now",
+      "kind": "Kind",
+      "group": "Group",
+      "dots": "Dots",
+      "loresheet": "Loresheet",
+      "wholeSheet": "whole sheet",
+      "book": "Source",
+      "showEN": "Show untranslated entries (EN)",
+      "showENHint": "Entries missing from the Polish compendium, e.g. Gehenna War",
+      "sort": "Sort",
+      "reset": "Clear filters"
+    },
+    "Kind": {
+      "merit": "Merits",
+      "background": "Backgrounds",
+      "flaw": "Flaws"
+    },
+    "Sort": {
+      "group": "By group",
+      "name": "Name A–Z",
+      "level": "Level / dots",
+      "book": "Source and page"
+    },
+    "Cost": {
+      "newLevel": "new level {level} × {mult}",
+      "specialty": "new Specialty",
+      "free": "free power slot (no cost)",
+      "freeShort": "0",
+      "ritual": "level {level} × {mult}",
+      "advantage": "{dots} dots × {mult}",
+      "fixed": "fixed cost",
+      "perLevel": "new level × {mult}",
+      "flat": "{cost} XP",
+      "disciplines": "In-clan: new level × {clan}, other × {other}, Caitiff × {caitiff}. Each dot gives one power of that level or lower."
+    },
+    "Err": {
+      "missingEntry": "Compendium entry not found.",
+      "ownedPower": "The character already has this power.",
+      "amalgam": "Needs Amalgam: {discipline} {level}.",
+      "powerLevel": "A level {level} power needs that many Discipline dots.",
+      "max5": "5 dots is the maximum.",
+      "max10": "10 is the maximum.",
+      "specialtyName": "Type the Specialty's name.",
+      "specialtySkill": "A Specialty needs at least 1 dot in the Skill.",
+      "specialtyOwned": "The character already has this Specialty.",
+      "noFreeSlot": "No free power slot. Buy another Discipline dot.",
+      "needs": "Needs: {discipline} {level}.",
+      "flaw": "Flaws are not bought with XP.",
+      "notPurchasable": "This is not bought with XP.",
+      "inCart": "Already in the cart.",
+      "ownedAdvantage": "The character already has this Advantage.",
+      "noDots": "Thin-blood Merits and Flaws have no dots and are not bought with XP (a Merit balances a Flaw; the Storyteller decides)."
+    },
+    "Warn": {
+      "clans": "Only for clan: {clans}.",
+      "requires": "Needs: {trait} {level}."
+    },
+    "Trait": {
+      "bloodPotency": "Blood Potency",
+      "attributes": "Attributes",
+      "physical": "Physical",
+      "social": "Social",
+      "mental": "Mental",
+      "skills": "Skills",
+      "specialty": "New Specialty",
+      "specialtyName": "Specialty name",
+      "disciplines": "Disciplines",
+      "clanUnknown": "unknown",
+      "clanLine": "clan: {clan}",
+      "editClanHint": "Change which Disciplines are in-clan for this character",
+      "powerHint": "A dot bought here gives a free power slot: pick the power in the cart, or buy one from the Disciplines tab."
+    },
+    "Cart": {
+      "pickActor": "Pick a character at the top of the window (or open the shop from the sheet's Experience tab) to spend XP.",
+      "title": "Cart",
+      "empty": "The cart is empty. Add things with the price buttons.",
+      "choosePower": "— pick a power (can wait) —",
+      "raiseOwned": "(raises the one owned)",
+      "up": "Move up (order changes costs)",
+      "remove": "Remove from cart",
+      "notEnough": "Not enough XP for the whole cart.",
+      "hasErrors": "Lines with errors ({n}) will not be bought.",
+      "clear": "Clear",
+      "checkout": "Buy",
+      "clearConfirm": "Remove everything from the cart?",
+      "skipped": "Lines with errors will be skipped: {n}.",
+      "confirmTitle": "Confirm purchases: {name}",
+      "confirmText": "Buy these? The XP is spent and written to the experience history.",
+      "done": "Bought {n} item(s) for {xp} XP for {name}.",
+      "failed": "Purchase failed: {error}"
+    },
+    "ClanDlg": {
+      "hint": "Tick this character's in-clan Disciplines (× 5). The others cost × 7.",
+      "default": "The defaults for {clan} are ticked unless changed.",
+      "title": "In-clan Disciplines: {name}",
+      "save": "Save",
+      "reset": "Back to defaults",
+      "cancel": "Cancel"
+    },
+    "History": {
+      "entry": "Shop: {what}"
+    },
+    "Settings": {
+      "language": {
+        "Name": "Entry language in the browser",
+        "Hint": "Automatic = Foundry's language. Entries without a Polish translation are always shown in English.",
+        "auto": "Automatic"
+      },
+      "allowDebt": {
+        "Name": "Shop: allow going below zero",
+        "Hint": "Let a cart be bought even when the character lacks the XP."
+      },
+      "costs": {
+        "Name": "Shop: XP costs",
+        "Label": "Edit costs",
+        "Hint": "Trait cost table (corebook defaults).",
+        "Title": "Experience costs",
+        "Text": "Defaults come from the corebook's Trait Costs table (p. 130). Change them for house rules.",
+        "Reset": "Corebook defaults",
+        "Save": "Save"
+      }
+    },
+    "CostName": {
+      "attribute": "Attribute (new level ×)",
+      "skill": "Skill (new level ×)",
+      "specialty": "New Specialty",
+      "clanDiscipline": "In-clan Discipline (new level ×)",
+      "otherDiscipline": "Other Discipline (new level ×)",
+      "caitiffDiscipline": "Caitiff Discipline (new level ×)",
+      "ritual": "Ritual / Ceremony (level ×)",
+      "formula": "Thin-blood Formula (level ×)",
+      "advantage": "Advantage (per dot)",
+      "bloodPotency": "Blood Potency (new level ×)"
+    },
+    "Attr": {
+      "strength": "Strength",
+      "dexterity": "Dexterity",
+      "stamina": "Stamina",
+      "charisma": "Charisma",
+      "manipulation": "Manipulation",
+      "composure": "Composure",
+      "intelligence": "Intelligence",
+      "wits": "Wits",
+      "resolve": "Resolve"
+    },
+    "Skill": {
+      "athletics": "Athletics",
+      "brawl": "Brawl",
+      "craft": "Craft",
+      "drive": "Drive",
+      "firearms": "Firearms",
+      "larceny": "Larceny",
+      "melee": "Melee",
+      "stealth": "Stealth",
+      "survival": "Survival",
+      "animalken": "Animal Ken",
+      "etiquette": "Etiquette",
+      "insight": "Insight",
+      "intimidation": "Intimidation",
+      "leadership": "Leadership",
+      "performance": "Performance",
+      "persuasion": "Persuasion",
+      "streetwise": "Streetwise",
+      "subterfuge": "Subterfuge",
+      "academics": "Academics",
+      "awareness": "Awareness",
+      "finance": "Finance",
+      "investigation": "Investigation",
+      "medicine": "Medicine",
+      "occult": "Occult",
+      "politics": "Politics",
+      "science": "Science",
+      "technology": "Technology"
+    },
+    "Clan": {
+      "banuhaqim": "Banu Haqim",
+      "brujah": "Brujah",
+      "gangrel": "Gangrel",
+      "hecata": "Hecata",
+      "lasombra": "Lasombra",
+      "malkavian": "Malkavian",
+      "ministry": "The Ministry",
+      "nosferatu": "Nosferatu",
+      "ravnos": "Ravnos",
+      "salubri": "Salubri",
+      "toreador": "Toreador",
+      "tremere": "Tremere",
+      "tzimisce": "Tzimisce",
+      "ventrue": "Ventrue",
+      "caitiff": "Caitiff",
+      "thinblood": "Thin-blood"
+    },
+    "Disc": {
+      "animalism": "Animalism",
+      "auspex": "Auspex",
+      "celerity": "Celerity",
+      "dominate": "Dominate",
+      "fortitude": "Fortitude",
+      "obfuscate": "Obfuscate",
+      "potence": "Potence",
+      "presence": "Presence",
+      "protean": "Protean",
+      "sorcery": "Blood Sorcery",
+      "oblivion": "Oblivion",
+      "alchemy": "Thin-blood Alchemy",
+      "rituals": "Blood Sorcery Rituals",
+      "ceremonies": "Oblivion Ceremonies"
+    },
+    "Books": {
+      "hint": "Click a title to resume where you stopped, or type a page number from the book and press Enter.",
+      "resume": "Open (resume where you stopped)",
+      "page": "Page",
+      "goTo": "Go to the handbook page"
+    },
+    "Card": {
+      "title": "Shop card",
+      "noActor": "Pick a character in the browser (or open the shop from a sheet) to see the price.",
+      "inCart": "In cart",
+      "after": "After buying (with the cart) {name} keeps {xp} XP",
+      "dots": "How many dots",
+      "notForSale": "Read only: this is not bought with XP.",
+      "needs": "Needs:",
+      "added": "Added to cart: {name} ({cost} XP)"
+    }
+  }
+}
