@@ -15,7 +15,7 @@ export class ProductCard extends ApplicationV2 {
     id: "vtmcb-product",
     classes: ["vtmcb", "vtmcb-product"],
     window: { icon: "fas fa-tag", resizable: true },
-    position: { width: 520, height: Math.min(760, window.innerHeight - 80) },
+    position: { width: 480, height: Math.min(780, window.innerHeight - 80) },
     actions: {
       add: ProductCard.#onAdd,
       openSheet: ProductCard.#onOpenSheet
@@ -115,18 +115,22 @@ export class ProductCard extends ApplicationV2 {
         const choices = e.category === "advantage" && e.variableDots ? (e.dotChoices ?? [1, 2, 3, 4, 5]) : null;
         const after = res.after - o.cost;
         price = `<div class="vtmcb-price">
-          <div class="amount"><b>${o.cost}</b> ${esc(L("XP.short"))}</div>
-          <div class="how">
-            <div>${esc(o.label)}${o.powerName ? `: ${esc(o.powerName)}` : ""}</div>
-            <small>${esc(o.detail)}</small>
-            <small class="${after < 0 ? "neg" : ""}">${esc(F("Card.after", { xp: after, name: actor.name }))}</small>
+          <div class="top">
+            <div class="how">
+              <div>${esc(o.label)}${o.powerName ? `: ${esc(o.powerName)}` : ""}</div>
+              <small>${esc(o.detail)}</small>
+            </div>
+            <div class="amount">${o.cost ? `<b>${o.cost}</b> ${esc(L("XP.short"))}` : `<b>${esc(L("Cost.freeShort"))}</b>`}</div>
           </div>
           <div class="buy">
             ${choices ? `<select name="cardDots" data-tooltip="${esc(L("Card.dots"))}">${choices.map((d) => `<option value="${d}" ${d === o.line.dots ? "selected" : ""}>${dots(d)}</option>`).join("")}</select>` : ""}
             <button type="button" class="primary" data-action="add"><i class="fas fa-cart-plus"></i> ${esc(L("UI.addToCart"))}</button>
           </div>
+          <ul class="perks">
+            <li class="${after < 0 ? "neg" : "ok"}"><i class="fas ${after < 0 ? "fa-circle-exclamation" : "fa-wallet"}"></i> ${esc(F("Card.after", { xp: after, name: actor.name }))}</li>
+            ${o.warn ? `<li class="warn"><i class="fas fa-triangle-exclamation"></i> ${esc(o.warn)}</li>` : ""}
+          </ul>
           ${flags ? `<div class="flags">${flags}</div>` : ""}
-          ${o.warn ? `<p class="vtmcb-warn"><i class="fas fa-triangle-exclamation"></i> ${esc(o.warn)}</p>` : ""}
         </div>`;
       } else if (o) {
         price = `<div class="vtmcb-price off"><i class="fas fa-ban"></i> ${esc(o.reason)}${flags ? `<div class="flags">${flags}</div>` : ""}</div>`;
@@ -137,30 +141,43 @@ export class ProductCard extends ApplicationV2 {
       if (warn && !o?.ok) price += `<p class="vtmcb-warn"><i class="fas fa-triangle-exclamation"></i> ${esc(warn)}</p>`;
     }
 
-    // Source
+    // Specification table, like a shop's product details
     const canOpen = e.book && e.pdf && game.modules.get(ZASOBY)?.active;
-    const source = e.bookLabel
-      ? `<div class="vtmcb-source"><i class="fas fa-book"></i>
-          <span>${esc(e.bookLabel)}${e.page ? `, ${esc(L("UI.page"))} ${e.page}` : ""}</span>
-          ${canOpen ? `<a class="vtm-otworz-zrodlo" data-vtm-book="${esc(e.book)}" data-vtm-pdf="${e.pdf}"><i class="fas fa-book-open"></i> ${esc(L("UI.openSource"))}</a>` : ""}
-        </div>` : "";
+    const spec = [[L("Card.category"), L(`Cat.${e.category}`)]];
+    if (e.category === "discipline") {
+      spec.push([L("Filter.discipline"), traitLabel("discipline", e.discipline)]);
+      if (e.kind !== "intro" && e.level) spec.push([L("Filter.level"), `${e.level} ${dots(e.level)}`]);
+    }
+    if (e.category === "advantage") {
+      spec.push([L("Filter.kind"), L(`Kind.${e.kind}`)]);
+      if (e.group) spec.push([L("Filter.group"), e.group]);
+    }
+    if (e.category === "loresheet") spec.push([L("Filter.loresheet"), e.loresheet.title]);
+    if (dotsText && e.category !== "discipline") spec.push([L("Filter.dots"), dotsText]);
+    if (needs.length) spec.push([L("Card.needs"), needs.join(" · "), "needs"]);
+    if (e.tags?.length) spec.push([L("Card.tags"), e.tags.join(", ")]);
+    const specHTML = `<table class="vtmcb-spec">${spec.map(([k, v, cls]) => `<tr class="${cls ?? ""}"><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}
+      ${e.bookLabel ? `<tr><th>${esc(L("Filter.book"))}</th><td>${esc(e.bookLabel)}${e.page ? `, ${esc(L("UI.page"))} ${e.page}` : ""}
+        ${canOpen ? `<a class="vtm-otworz-zrodlo" data-vtm-book="${esc(e.book)}" data-vtm-pdf="${e.pdf}"><i class="fas fa-book-open"></i> ${esc(L("UI.openSource"))}</a>` : ""}</td></tr>` : ""}
+    </table>`;
 
     div.innerHTML = `
       <header class="vtmcb-card-head" draggable="true" data-uuid="${e.uuid}" data-tooltip="${esc(L("UI.dragHint"))}">
-        <img src="${esc(e.img)}" alt="">
+        <div class="pic"><img src="${esc(e.img)}" alt=""></div>
         <div>
+          <div class="crumbs">${esc(meta.join(" › "))}</div>
           <h2>${esc(e.name)}</h2>
-          <div class="meta">${esc(meta.join(" · "))}</div>
           <div class="tags">
             ${dotsText ? `<span class="vtmcb-badge dots ${e.kind === "flaw" ? "flaw" : ""}">${esc(dotsText)}</span>` : ""}
             ${e.fallback ? `<span class="vtmcb-badge en" data-tooltip="${esc(L("UI.fallbackHint"))}">EN</span>` : ""}
-            ${(e.tags ?? []).map((t) => `<span class="vtmcb-badge">${esc(t)}</span>`).join("")}
+            ${e.bookLabel ? `<span class="vtmcb-badge">${esc(e.bookLabel)}${e.page ? ` ${esc(L("UI.page"))} ${e.page}` : ""}</span>` : ""}
           </div>
         </div>
       </header>
       ${price}
-      ${needs.length ? `<div class="vtmcb-needs"><b>${esc(L("Card.needs"))}</b> ${needs.map(esc).join(" · ")}</div>` : ""}
-      ${source}
+      <h3 class="vtmcb-sect">${esc(L("Card.spec"))}</h3>
+      ${specHTML}
+      <h3 class="vtmcb-sect">${esc(L("Card.desc"))}</h3>
       <div class="vtmcb-desc"><i class="fas fa-spinner fa-spin"></i></div>
       <footer>
         <button type="button" data-action="openSheet"><i class="fas fa-up-right-from-square"></i> ${esc(L("UI.openSheet"))}</button>

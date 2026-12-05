@@ -34,14 +34,23 @@
       "openBrowser": "Przeglądarka kompendium",
       "openShop": "Sklep PD",
       "openShopHint": "Zaplanuj i kup rozwój postaci za punkty doświadczenia (koszty z podręcznika)",
-      "noDots": "bez kropek"
+      "noDots": "bez kropek",
+      "results": "{n} wyników",
+      "mine": "Masz",
+      "unavailable": "Niedostępne",
+      "readOnly": "Do czytania",
+      "view": {
+        "grid": "Kafelki",
+        "list": "Lista"
+      }
     },
     "XP": {
       "available": "Dostępne PD:",
       "availableHint": "Tak jak w zakładce Doświadczenie: wpisy z historii plus pole starego licznika",
       "cart": "W koszyku:",
       "after": "Zostanie:",
-      "short": "PD"
+      "short": "PD",
+      "wallet": "Portfel"
     },
     "Banner": {
       "noClan": "Postać nie ma klanu. Koszt Dyscyplin liczony jest jak dla Dyscyplin pozaklanowych.",
@@ -74,7 +83,9 @@
       "showEN": "Pokaż wpisy bez tłumaczenia (EN)",
       "showENHint": "Wpisy, których nie ma w polskim kompendium, np. z Gehenna War",
       "sort": "Sortowanie",
-      "reset": "Wyczyść filtry"
+      "reset": "Wyczyść filtry",
+      "title": "Filtry",
+      "clearAll": "Wyczyść wszystko"
     },
     "Kind": {
       "merit": "Zalety",
@@ -153,7 +164,10 @@
       "confirmTitle": "Potwierdź zakupy: {name}",
       "confirmText": "Kupić te rzeczy? PD zostaną wydane i zapisane w historii doświadczenia.",
       "done": "Kupiono {n} poz. za {xp} PD dla: {name}.",
-      "failed": "Nie udało się kupić: {error}"
+      "failed": "Nie udało się kupić: {error}",
+      "toggle": "Pokaż / ukryj koszyk",
+      "summary": "Podsumowanie",
+      "checkoutFor": "Kupuję za {xp} PD"
     },
     "ClanDlg": {
       "hint": "Zaznacz Dyscypliny klanowe tej postaci (koszt × 5). Pozostałe kosztują × 7.",
@@ -286,7 +300,11 @@
       "dots": "Ile kropek",
       "notForSale": "Tylko do czytania: tego nie kupuje się za PD.",
       "needs": "Wymaga:",
-      "added": "Dodano do koszyka: {name} ({cost} PD)"
+      "added": "Dodano do koszyka: {name} ({cost} PD)",
+      "spec": "Specyfikacja",
+      "desc": "Opis",
+      "category": "Kategoria",
+      "tags": "Tagi"
     }
   }
 }

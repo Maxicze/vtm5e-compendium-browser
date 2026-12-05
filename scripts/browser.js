@@ -41,7 +41,10 @@ export class CompendiumBrowser extends ApplicationV2 {
       editClan: CompendiumBrowser.#onEditClan,
       resetFilters: CompendiumBrowser.#onResetFilters,
       openBook: CompendiumBrowser.#onOpenBook,
-      goToPage: CompendiumBrowser.#onGoToPage
+      goToPage: CompendiumBrowser.#onGoToPage,
+      setView: CompendiumBrowser.#onSetView,
+      toggleCart: CompendiumBrowser.#onToggleCart,
+      dropFilter: CompendiumBrowser.#onDropFilter
     }
   };
 
@@ -77,7 +80,9 @@ export class CompendiumBrowser extends ApplicationV2 {
     loresheet: "",
     sort: "group",
     buyableOnly: false,
-    selected: null
+    selected: null,
+    view: localStorage.getItem("vtmcb.view") === "list" ? "list" : "grid",
+    cartOpen: true
   };
   #root = null;
   #descCache = new Map();
@@ -100,16 +105,20 @@ export class CompendiumBrowser extends ApplicationV2 {
       root.className = "vtmcb-root";
       root.innerHTML = `
         <header class="vtmcb-top">
-          <div class="vtmcb-searchbox"><i class="fas fa-search"></i>
-            <input type="search" name="search" placeholder="${esc(L("UI.search"))}" autocomplete="off"></div>
-          <label class="vtmcb-check" data-tooltip="${esc(L("UI.inDescriptionsHint"))}"><input type="checkbox" name="inDescriptions"> ${esc(L("UI.inDescriptions"))}</label>
+          <div class="vtmcb-searchbox">
+            <input type="search" name="search" placeholder="${esc(L("UI.search"))}" autocomplete="off">
+            <label class="vtmcb-check" data-tooltip="${esc(L("UI.inDescriptionsHint"))}"><input type="checkbox" name="inDescriptions"> ${esc(L("UI.inDescriptions"))}</label>
+            <span class="go"><i class="fas fa-search"></i></span>
+          </div>
           <div class="vtmcb-lang"></div>
-          <select name="actor"></select>
+          <div class="vtmcb-account"><i class="fas fa-user"></i><select name="actor"></select></div>
           <div class="vtmcb-xp"></div>
+          <button type="button" class="vtmcb-cartbtn" data-action="toggleCart" data-tooltip="${esc(L("Cart.toggle"))}"></button>
         </header>
+        <nav class="vtmcb-catbar"></nav>
         <div class="vtmcb-banner"></div>
         <div class="vtmcb-body">
-          <nav class="vtmcb-nav"></nav>
+          <aside class="vtmcb-nav"></aside>
           <section class="vtmcb-list"></section>
           <aside class="vtmcb-side">
             <div class="vtmcb-cart"></div>
@@ -226,16 +235,22 @@ export class CompendiumBrowser extends ApplicationV2 {
 
     const xp = r.querySelector(".vtmcb-xp");
     const banner = r.querySelector(".vtmcb-banner");
+    const cartBtn = r.querySelector(".vtmcb-cartbtn");
+    r.classList.toggle("vtmcb-browse", !this.actor);
+    r.classList.toggle("vtmcb-cart-hidden", !!this.actor && !this.state.cartOpen);
     if (!this.actor) {
       xp.innerHTML = "";
       banner.innerHTML = "";
+      cartBtn.innerHTML = "";
       return;
     }
-    const res = evaluate(this.actor, getCart(this.actor), this.lookup);
-    xp.innerHTML = `
-      <span data-tooltip="${esc(L("XP.availableHint"))}">${esc(L("XP.available"))} <b>${res.available}</b></span>
-      <span>${esc(L("XP.cart"))} <b>${res.total}</b></span>
-      <span class="${res.after < 0 ? "neg" : ""}">${esc(L("XP.after"))} <b>${res.after}</b></span>`;
+    const cart = getCart(this.actor);
+    const res = evaluate(this.actor, cart, this.lookup);
+    xp.innerHTML = `<i class="fas fa-wallet"></i>
+      <div data-tooltip="${esc(L("XP.availableHint"))}"><small>${esc(L("XP.wallet"))}</small><b>${res.available} ${esc(L("XP.short"))}</b></div>`;
+    cartBtn.classList.toggle("active", this.state.cartOpen);
+    cartBtn.innerHTML = `<span class="icon"><i class="fas fa-cart-shopping"></i>${cart.length ? `<span class="n">${cart.length}</span>` : ""}</span>
+      <div><small>${esc(L("Cart.title"))}</small><b class="${res.after < 0 ? "neg" : ""}">${res.total} ${esc(L("XP.short"))}</b></div>`;
 
     const notes = [];
     const key = clanKey(this.actor);
@@ -277,71 +292,99 @@ export class CompendiumBrowser extends ApplicationV2 {
     const icons = { traits: "fa-sliders", clan: "fa-users", discipline: "fa-hand-sparkles", predator: "fa-paw",
       bloodPotency: "fa-droplet", advantage: "fa-scale-balanced", loresheet: "fa-scroll", handbooks: "fa-book-open" };
     counts.handbooks = this.#books().length;
-    let html = `<ul class="vtmcb-cats">` + this.#categories().map((c) => `
-      <li><a data-action="category" data-category="${c}" class="${st.category === c ? "active" : ""}">
-        <i class="fas ${icons[c]}"></i> ${esc(L(`Cat.${c}`))}${c === "traits" ? "" : `<span class="count">${counts[c] ?? 0}</span>`}</a></li>`).join("") + `</ul>`;
+    this.#root.querySelector(".vtmcb-catbar").innerHTML = this.#categories().map((c) => `
+      <a data-action="category" data-category="${c}" class="${st.category === c ? "active" : ""} ${c === "traits" ? "traits" : ""}">
+        <i class="fas ${icons[c]}"></i><span>${esc(L(`Cat.${c}`))}</span>${c === "traits" ? "" : `<span class="count">${counts[c] ?? 0}</span>`}</a>`).join("");
 
-    if (st.category !== "traits" && st.category !== "handbooks") html += this.#filtersHTML();
-    this.#root.querySelector(".vtmcb-nav").innerHTML = html;
+    const noFilters = st.category === "traits" || st.category === "handbooks";
+    this.#root.classList.toggle("vtmcb-nofilters", noFilters);
+    this.#root.querySelector(".vtmcb-nav").innerHTML = noFilters ? "" : this.#filtersHTML();
   }
 
-  #chips(name, values, labelFn, set) {
-    return `<div class="vtmcb-chips">` + values.map((v) =>
-      `<button type="button" data-action="chip" data-chip="${name}" data-value="${esc(v)}" class="${set.has(String(v)) ? "active" : ""}">${esc(labelFn(v))}</button>`).join("") + `</div>`;
+  #chips(name, values, labelFn, set, countFn = null) {
+    return `<div class="vtmcb-chips">` + values.map((v) => {
+      const n = countFn ? countFn(v) : null;
+      return `<button type="button" data-action="chip" data-chip="${name}" data-value="${esc(v)}" class="${set.has(String(v)) ? "active" : ""} ${n === 0 ? "empty" : ""}">${esc(labelFn(v))}${n != null ? `<span class="n">${n}</span>` : ""}</button>`;
+    }).join("") + `</div>`;
+  }
+
+  #fgroup(title, body) {
+    return `<section class="vtmcb-fgroup"><h4>${esc(title)}</h4>${body}</section>`;
   }
 
   #filtersHTML() {
     const st = this.state;
-    const inCat = this.entries.filter((e) => e.category === st.category);
-    let html = `<div class="vtmcb-filters">`;
+    const inCat = this.entries.filter((e) => e.category === st.category && this.#baseMatch(e));
+    const count = (fn) => (v) => inCat.filter((e) => fn(e, v)).length;
+    let html = `<div class="vtmcb-filters"><h3><i class="fas fa-sliders"></i> ${esc(L("Filter.title"))}</h3>`;
+    const buyable = this.actor && (st.category === "discipline" || st.category === "advantage")
+      ? `<label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="buyableOnly" ${st.buyableOnly ? "checked" : ""}> ${esc(L("Filter.buyable"))}</label>` : "";
+    html += buyable;
 
     if (st.category === "discipline") {
       const present = new Set(inCat.map((e) => e.discipline));
       const discs = DISCIPLINE_ORDER.filter((d) => present.has(d)).concat([...present].filter((d) => d && !DISCIPLINE_ORDER.includes(d)));
-      html += `<label>${esc(L("Filter.discipline"))}</label>
-        <select name="discipline"><option value="">${esc(L("Filter.all"))}</option>
-        ${discs.map((d) => `<option value="${d}" ${st.discipline === d ? "selected" : ""}>${esc(traitLabel("discipline", d))}</option>`).join("")}</select>
-        <label>${esc(L("Filter.level"))}</label>
-        ${this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.about") : String(v)), st.levels)}`;
-      if (this.actor) html += `<label class="vtmcb-check"><input type="checkbox" name="buyableOnly" ${st.buyableOnly ? "checked" : ""}> ${esc(L("Filter.buyable"))}</label>`;
+      html += this.#fgroup(L("Filter.discipline"), `<ul class="vtmcb-radio">
+        <li><a data-action="chip" data-chip="discipline" data-value="" class="${!st.discipline ? "active" : ""}">${esc(L("Filter.all"))}<span class="n">${inCat.length}</span></a></li>
+        ${discs.map((d) => `<li><a data-action="chip" data-chip="discipline" data-value="${d}" class="${st.discipline === d ? "active" : ""}">${esc(traitLabel("discipline", d))}<span class="n">${inCat.filter((e) => e.discipline === d).length}</span></a></li>`).join("")}</ul>`);
+      const pool = st.discipline ? inCat.filter((e) => e.discipline === st.discipline) : inCat;
+      html += this.#fgroup(L("Filter.level"), this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.about") : String(v)), st.levels,
+        (v) => pool.filter((e) => (e.level ?? 0) === v).length));
     }
     if (st.category === "advantage") {
-      html += `<label>${esc(L("Filter.kind"))}</label>
-        ${this.#chips("kinds", ["merit", "background", "flaw"], (v) => L(`Kind.${v}`), st.kinds)}`;
+      html += this.#fgroup(L("Filter.kind"), this.#chips("kinds", ["merit", "background", "flaw"], (v) => L(`Kind.${v}`), st.kinds, count((e, v) => e.kind === v)));
       const groups = [...new Set(inCat.filter((e) => !st.kinds.size || st.kinds.has(e.kind)).map((e) => this.#topGroup(e)).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, game.i18n.lang));
-      html += `<label>${esc(L("Filter.group"))}</label>
-        <select name="group"><option value="">${esc(L("Filter.all"))}</option>
-        ${groups.map((g) => `<option value="${esc(g)}" ${st.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
-        <label>${esc(L("Filter.dots"))}</label>
-        ${this.#chips("levels", [1, 2, 3, 4, 5], (v) => dots(v), st.levels)}`;
-      if (this.actor) html += `<label class="vtmcb-check"><input type="checkbox" name="buyableOnly" ${st.buyableOnly ? "checked" : ""}> ${esc(L("Filter.buyable"))}</label>`;
+      html += this.#fgroup(L("Filter.group"), `<select name="group"><option value="">${esc(L("Filter.all"))}</option>
+        ${groups.map((g) => `<option value="${esc(g)}" ${st.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>`);
+      html += this.#fgroup(L("Filter.dots"), this.#chips("levels", [1, 2, 3, 4, 5], (v) => dots(v), st.levels));
     }
     if (st.category === "loresheet") {
       const sheets = [...new Map(inCat.map((e) => [e.loresheet.id, e.loresheet.title])).entries()]
         .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang));
-      html += `<label>${esc(L("Filter.loresheet"))}</label>
-        <select name="loresheet"><option value="">${esc(L("Filter.all"))}</option>
-        ${sheets.map(([id, t]) => `<option value="${esc(id)}" ${st.loresheet === id ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-        <label>${esc(L("Filter.level"))}</label>
-        ${this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.wholeSheet") : dots(v)), st.levels)}`;
+      html += this.#fgroup(L("Filter.loresheet"), `<select name="loresheet"><option value="">${esc(L("Filter.all"))}</option>
+        ${sheets.map(([id, t]) => `<option value="${esc(id)}" ${st.loresheet === id ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`);
+      html += this.#fgroup(L("Filter.level"), this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.wholeSheet") : dots(v)), st.levels));
     }
 
     const books = [...new Map(inCat.map((e) => [e.book ?? e.bookLabel, e.bookLabel || e.book])).entries()].filter(([k]) => k);
     if (books.length > 1) {
-      html += `<label>${esc(L("Filter.book"))}</label>
-        <div class="vtmcb-chips vtmcb-books">${books.map(([k, label]) =>
-          `<button type="button" data-action="chip" data-chip="books" data-value="${esc(k)}" class="${st.books.has(k) ? "active" : ""}">${esc(label)}</button>`).join("")}</div>`;
+      html += this.#fgroup(L("Filter.book"), `<ul class="vtmcb-checks">${books.map(([k, label]) =>
+        `<li><a data-action="chip" data-chip="books" data-value="${esc(k)}" class="${st.books.has(k) ? "active" : ""}"><i class="far ${st.books.has(k) ? "fa-square-check" : "fa-square"}"></i> ${esc(label)}<span class="n">${inCat.filter((e) => (e.book ?? e.bookLabel) === k).length}</span></a></li>`).join("")}</ul>`);
     }
     if (this.state.lang === "pl" && inCat.some((e) => e.fallback)) {
-      html += `<label class="vtmcb-check" data-tooltip="${esc(L("Filter.showENHint"))}"><input type="checkbox" name="showEN" ${st.showEN ? "checked" : ""}> ${esc(L("Filter.showEN"))}</label>`;
+      html += `<label class="vtmcb-check vtmcb-switch" data-tooltip="${esc(L("Filter.showENHint"))}"><input type="checkbox" name="showEN" ${st.showEN ? "checked" : ""}> ${esc(L("Filter.showEN"))}</label>`;
     }
-    html += `<label>${esc(L("Filter.sort"))}</label>
-      <select name="sort">${["group", "name", "level", "book"].map((s) =>
-        `<option value="${s}" ${st.sort === s ? "selected" : ""}>${esc(L(`Sort.${s}`))}</option>`).join("")}</select>
-      <button type="button" class="vtmcb-reset" data-action="resetFilters"><i class="fas fa-filter-circle-xmark"></i> ${esc(L("Filter.reset"))}</button>
+    html += `<button type="button" class="vtmcb-reset" data-action="resetFilters"><i class="fas fa-filter-circle-xmark"></i> ${esc(L("Filter.reset"))}</button>
     </div>`;
     return html;
+  }
+
+  /** Toolbar over the list: what is shown, active filters as removable chips, sorting and the grid / list switch. */
+  #toolbarHTML(n) {
+    const st = this.state;
+    const active = [];
+    if (st.search) active.push(["search", "", `„${st.search}”`]);
+    if (st.discipline) active.push(["discipline", "", traitLabel("discipline", st.discipline)]);
+    for (const v of st.levels) active.push(["levels", v, st.category === "advantage" ? dots(+v) : v === "0" ? L("Filter.about") : `${L("Filter.level")} ${v}`]);
+    for (const v of st.kinds) active.push(["kinds", v, L(`Kind.${v}`)]);
+    if (st.group) active.push(["group", "", st.group]);
+    if (st.loresheet) active.push(["loresheet", "", this.entries.find((e) => e.loresheet?.id === st.loresheet)?.loresheet.title ?? st.loresheet]);
+    for (const v of st.books) active.push(["books", v, this.entries.find((e) => (e.book ?? e.bookLabel) === v)?.bookLabel || v]);
+    if (st.buyableOnly && this.actor) active.push(["buyableOnly", "", L("Filter.buyable")]);
+    const list = st.category !== "traits" && st.category !== "handbooks";
+    return `<div class="vtmcb-toolbar">
+      <h2>${esc(L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
+      ${list ? `<div class="tools">
+        <label>${esc(L("Filter.sort"))} <select name="sort">${["group", "name", "level", "book"].map((s) =>
+          `<option value="${s}" ${st.sort === s ? "selected" : ""}>${esc(L(`Sort.${s}`))}</option>`).join("")}</select></label>
+        <div class="vtmcb-viewswitch">${[["grid", "fa-grip"], ["list", "fa-list"]].map(([v, icon]) =>
+          `<button type="button" data-action="setView" data-view="${v}" class="${st.view === v ? "active" : ""}" data-tooltip="${esc(L(`UI.view.${v}`))}"><i class="fas ${icon}"></i></button>`).join("")}</div>
+      </div>` : ""}
+      ${active.length ? `<div class="vtmcb-active">${active.map(([k, v, label]) =>
+        `<a data-action="dropFilter" data-key="${k}" data-value="${esc(v)}">${esc(label)} <i class="fas fa-xmark"></i></a>`).join("")}
+        <a class="clear" data-action="resetFilters">${esc(L("Filter.clearAll"))}</a></div>` : ""}
+    </div>`;
   }
 
   /* ----- middle column ----- */
@@ -410,23 +453,70 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   #refreshList() {
     const box = this.#root.querySelector(".vtmcb-list");
-    if (this.state.category === "traits") return (box.innerHTML = this.#traitsHTML());
-    if (this.state.category === "handbooks") return (box.innerHTML = this.#handbooksHTML());
+    if (this.state.category === "traits") return (box.innerHTML = this.#toolbarHTML(0) + this.#traitsHTML());
+    if (this.state.category === "handbooks") return (box.innerHTML = this.#toolbarHTML(0) + this.#handbooksHTML());
+    const scroll = box.scrollTop;
     const list = this.#visible();
     if (!list.length) {
-      box.innerHTML = `<p class="vtmcb-empty">${esc(this.entries.length ? L("UI.nothing") : L("UI.noCompendium"))}</p>`;
+      box.innerHTML = this.#toolbarHTML(0) + `<p class="vtmcb-empty"><i class="fas fa-magnifying-glass"></i><br>${esc(this.entries.length ? L("UI.nothing") : L("UI.noCompendium"))}</p>`;
       return;
     }
-    let html = `<div class="vtmcb-count">${esc(F("UI.shown", { n: list.length }))}</div><ul class="vtmcb-rows">`;
+    const grid = this.state.view === "grid";
+    let html = this.#toolbarHTML(list.length) + `<ul class="${grid ? "vtmcb-grid" : "vtmcb-rows"}">`;
     let last = null;
     for (const e of list) {
       const g = this.#groupLabel(e);
       if (g && g !== last) html += `<li class="vtmcb-group">${esc(g)}</li>`;
       last = g;
-      html += this.#rowHTML(e);
+      html += grid ? this.#tileHTML(e) : this.#rowHTML(e);
     }
     box.innerHTML = html + "</ul>";
-    box.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
+    box.scrollTop = scroll;
+  }
+
+  #subline(e) {
+    const sub = [];
+    if (e.category === "discipline") {
+      sub.push(traitLabel("discipline", e.discipline));
+      sub.push(e.kind !== "intro" ? F("UI.levelN", { level: e.level }) : L("Filter.about"));
+    } else if (e.category === "advantage") {
+      sub.push(L(`Kind.${e.kind}`));
+      if (e.folderPath.length) sub.push(e.folderPath.at(-1));
+    } else if (e.category === "loresheet") {
+      sub.push(e.loresheet.whole ? L("Filter.wholeSheet") : e.loresheet.title);
+    }
+    return sub.join(" · ");
+  }
+
+  #dotText(e) {
+    return e.noDots ? L("UI.noDots") : e.dots ? dots(e.dots) : e.dotChoices ? `${dots(e.dotChoices[0])}–${dots(e.dotChoices.at(-1))}` : e.category === "advantage" ? "●–●●●●●" : "";
+  }
+
+  /** A product tile: picture, name, what it is, price and a round cart button. */
+  #tileHTML(e) {
+    const dotText = this.#dotText(e);
+    const book = e.bookLabel ? `<span class="book" data-tooltip="${esc(e.bookLabel)}${e.page ? `, ${esc(L("UI.page"))} ${e.page}` : ""}"><i class="fas fa-book"></i> ${esc(this.#shortBook(e))}${e.page ? ` ${e.page}` : ""}</span>` : "";
+    const ribbons = [];
+    if (this.actor && this.owned(e)) ribbons.push(`<span class="rb owned"><i class="fas fa-check"></i> ${esc(L("UI.mine"))}</span>`);
+    if (e.fallback) ribbons.push(`<span class="rb en" data-tooltip="${esc(L("UI.fallbackHint"))}">EN</span>`);
+    if (e.amalgam) ribbons.push(`<span class="rb amalgam" data-tooltip="${esc(F("UI.amalgam", { discipline: traitLabel("discipline", e.amalgam.discipline), level: e.amalgam.level }))}"><i class="fas fa-link"></i></span>`);
+
+    let foot = "";
+    if (this.actor) {
+      const o = this.offer(e);
+      if (o?.ok) foot = `<span class="price">${o.cost ? `${o.cost} <small>${esc(L("XP.short"))}</small>` : esc(L("Cost.freeShort"))}</span>
+        <button type="button" class="vtmcb-add" data-action="add" data-uuid="${e.uuid}" data-tooltip="${esc(o.hint)}"><i class="fas fa-cart-plus"></i></button>`;
+      else if (o) foot = `<span class="price off" data-tooltip="${esc(o.reason)}"><i class="fas fa-ban"></i> ${esc(L("UI.unavailable"))}</span>`;
+      else foot = `<span class="price none">${esc(L("UI.readOnly"))}</span>`;
+    }
+    const level = e.category === "discipline" && e.kind !== "intro" && e.level ? `<span class="lvl">${e.level}</span>` : "";
+    return `<li class="vtmcb-tile ${e.kind === "flaw" ? "flaw" : ""} ${this.state.selected === e.uuid ? "selected" : ""}" data-uuid="${e.uuid}" draggable="true" data-action="select">
+      <div class="pic"><img src="${esc(e.img)}" alt="">${level}<div class="ribbons">${ribbons.join("")}</div></div>
+      <div class="t-name" title="${esc(e.name)}">${esc(e.name)}</div>
+      <div class="t-sub">${esc(this.#subline(e))}</div>
+      <div class="t-tags">${dotText && e.category !== "discipline" ? `<span class="vtmcb-badge dots ${e.kind === "flaw" ? "flaw" : ""}">${dotText}</span>` : ""}${book}</div>
+      ${foot ? `<div class="t-foot">${foot}</div>` : ""}
+    </li>`;
   }
 
   #rowHTML(e) {
@@ -515,6 +605,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     const cart = getCart(this.actor);
     cart.push({ id: foundry.utils.randomID(8), ...line });
     await setCart(this.actor, cart);
+    this.bumpCart();
   }
 
   #traitsHTML() {
@@ -592,8 +683,9 @@ export class CompendiumBrowser extends ApplicationV2 {
     box.classList.remove("off");
     const cart = getCart(this.actor);
     const res = evaluate(this.actor, cart, this.lookup);
-    let html = `<h3><i class="fas fa-cart-shopping"></i> ${esc(L("Cart.title"))} <span>${res.total} ${esc(L("XP.short"))}</span></h3>`;
-    if (!cart.length) html += `<p class="vtmcb-empty">${esc(L("Cart.empty"))}</p>`;
+    let html = `<h3><span><i class="fas fa-cart-shopping"></i> ${esc(L("Cart.title"))}${cart.length ? ` <small>(${cart.length})</small>` : ""}</span>
+      <a data-action="toggleCart" data-tooltip="${esc(L("Cart.toggle"))}"><i class="fas fa-angles-right"></i></a></h3>`;
+    if (!cart.length) html += `<p class="vtmcb-empty vtmcb-cart-empty"><i class="fas fa-basket-shopping"></i><br>${esc(L("Cart.empty"))}</p>`;
     else {
       html += `<ol class="vtmcb-lines">` + res.lines.map((l, i) => {
         let extra = "";
@@ -617,8 +709,11 @@ export class CompendiumBrowser extends ApplicationV2 {
           } else extra = `<span class="vtmcb-dots-text">${dots(l.dots)}</span>`;
           if (l.ownedId) extra += ` <small>${esc(L("Cart.raiseOwned"))}</small>`;
         }
+        const img = this.lookup(l.uuid ?? l.power)?.img;
+        const icon = { attribute: "fa-dumbbell", skill: "fa-graduation-cap", specialty: "fa-star", discipline: "fa-hand-sparkles", bloodPotency: "fa-droplet" }[l.kind] ?? "fa-box";
         return `<li class="${l.error ? "error" : ""}" data-line="${l.id}">
-          <div class="row1"><span class="label">${esc(l.label)}${l.kind === "discipline" && !l.power ? "" : ""}</span>
+          <span class="thumb">${img ? `<img src="${esc(img)}" alt="">` : `<i class="fas ${icon}"></i>`}</span>
+          <div class="row1"><span class="label">${esc(l.label)}</span>
             <span class="cost">${l.error ? "—" : l.cost ? `${l.cost}` : esc(L("Cost.freeShort"))}</span>
             <a data-action="moveLine" data-line="${l.id}" data-dir="-1" data-tooltip="${esc(L("Cart.up"))}"><i class="fas fa-chevron-up"></i></a>
             <a data-action="removeLine" data-line="${l.id}" data-tooltip="${esc(L("Cart.remove"))}"><i class="fas fa-xmark"></i></a></div>
@@ -630,15 +725,18 @@ export class CompendiumBrowser extends ApplicationV2 {
     }
     const blocked = res.after < 0 && !game.settings.get(MODULE_ID, "allowDebt");
     html += `<footer>
-      <div class="sum"><span>${esc(L("XP.available"))} <b>${res.available}</b></span><span>${esc(L("XP.cart"))} <b>${res.total}</b></span>
-        <span class="${res.after < 0 ? "neg" : ""}">${esc(L("XP.after"))} <b>${res.after}</b></span></div>
+      <h4>${esc(L("Cart.summary"))}</h4>
+      <div class="sum">
+        <div><span>${esc(L("XP.available"))}</span><b>${res.available} ${esc(L("XP.short"))}</b></div>
+        <div><span>${esc(L("XP.cart"))}</span><b>−${res.total} ${esc(L("XP.short"))}</b></div>
+        <div class="total ${res.after < 0 ? "neg" : ""}"><span>${esc(L("XP.after"))}</span><b>${res.after} ${esc(L("XP.short"))}</b></div>
+      </div>
       ${blocked ? `<p class="err">${esc(L("Cart.notEnough"))}</p>` : ""}
       ${res.errors ? `<p class="err">${esc(F("Cart.hasErrors", { n: res.errors }))}</p>` : ""}
-      <div class="buttons">
-        <button type="button" data-action="clearCart" ${cart.length ? "" : "disabled"}><i class="fas fa-trash"></i> ${esc(L("Cart.clear"))}</button>
-        <button type="button" class="primary" data-action="checkout" ${cart.length && !blocked && res.lines.some((l) => !l.error) ? "" : "disabled"}>
-          <i class="fas fa-check"></i> ${esc(L("Cart.checkout"))}</button>
-      </div></footer>`;
+      <button type="button" class="primary" data-action="checkout" ${cart.length && !blocked && res.lines.some((l) => !l.error) ? "" : "disabled"}>
+        <i class="fas fa-check"></i> ${esc(F("Cart.checkoutFor", { xp: res.total }))}</button>
+      <button type="button" class="vtmcb-clear" data-action="clearCart" ${cart.length ? "" : "disabled"}><i class="fas fa-trash"></i> ${esc(L("Cart.clear"))}</button>
+      </footer>`;
     box.innerHTML = html;
   }
 
@@ -686,17 +784,54 @@ export class CompendiumBrowser extends ApplicationV2 {
   static #onSelect(event, target) {
     if (event.target.closest("button, a, select, input")) return;
     this.state.selected = target.dataset.uuid;
-    this.#root.querySelectorAll(".vtmcb-row.selected").forEach((r) => r.classList.remove("selected"));
+    this.#root.querySelectorAll(".vtmcb-row.selected, .vtmcb-tile.selected").forEach((r) => r.classList.remove("selected"));
     target.classList.add("selected");
     ProductCard.show(this, target.dataset.uuid);
   }
 
   static #onChip(event, target) {
-    const set = this.state[target.dataset.chip];
+    const key = target.dataset.chip;
     const v = target.dataset.value;
-    if (set.has(v)) set.delete(v); else set.add(v);
+    if (typeof this.state[key] === "string") this.state[key] = this.state[key] === v ? "" : v;
+    else {
+      const set = this.state[key];
+      if (set.has(v)) set.delete(v); else set.add(v);
+    }
     this.#refreshNav();
     this.#refreshList();
+  }
+
+  static #onSetView(event, target) {
+    this.state.view = target.dataset.view;
+    localStorage.setItem("vtmcb.view", this.state.view);
+    this.#refreshList();
+  }
+
+  static #onToggleCart() {
+    if (!this.actor) return;
+    this.state.cartOpen = !this.state.cartOpen;
+    this.#refreshHeader();
+  }
+
+  /** The × on an active-filter chip above the list. */
+  static #onDropFilter(event, target) {
+    const { key, value } = target.dataset;
+    const st = this.state;
+    if (st[key] instanceof Set) st[key].delete(value);
+    else if (typeof st[key] === "boolean") st[key] = false;
+    else st[key] = "";
+    if (key === "search") this.#root.querySelector("[name=search]").value = "";
+    this.#refreshNav();
+    this.#refreshList();
+  }
+
+  /** Little bounce of the header cart button after something lands in the cart. */
+  bumpCart() {
+    const btn = this.#root?.querySelector(".vtmcb-cartbtn");
+    if (!btn) return;
+    btn.classList.remove("bump");
+    void btn.offsetWidth;
+    btn.classList.add("bump");
   }
 
   static async #onLang(event, target) {

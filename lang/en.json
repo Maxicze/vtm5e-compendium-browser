@@ -34,14 +34,23 @@
       "openBrowser": "Compendium Browser",
       "openShop": "XP Shop",
       "openShopHint": "Plan and buy character advancement with XP (costs from the corebook)",
-      "noDots": "no dots"
+      "noDots": "no dots",
+      "results": "{n} results",
+      "mine": "Owned",
+      "unavailable": "Unavailable",
+      "readOnly": "Read only",
+      "view": {
+        "grid": "Tiles",
+        "list": "List"
+      }
     },
     "XP": {
       "available": "XP available:",
       "availableHint": "Same as the Experience tab: history entries plus the legacy field",
       "cart": "In cart:",
       "after": "Left:",
-      "short": "XP"
+      "short": "XP",
+      "wallet": "Wallet"
     },
     "Banner": {
       "noClan": "This character has no clan. Disciplines are priced as out-of-clan.",
@@ -74,7 +83,9 @@
       "showEN": "Show untranslated entries (EN)",
       "showENHint": "Entries missing from the Polish compendium, e.g. Gehenna War",
       "sort": "Sort",
-      "reset": "Clear filters"
+      "reset": "Clear filters",
+      "title": "Filters",
+      "clearAll": "Clear all"
     },
     "Kind": {
       "merit": "Merits",
@@ -153,7 +164,10 @@
       "confirmTitle": "Confirm purchases: {name}",
       "confirmText": "Buy these? The XP is spent and written to the experience history.",
       "done": "Bought {n} item(s) for {xp} XP for {name}.",
-      "failed": "Purchase failed: {error}"
+      "failed": "Purchase failed: {error}",
+      "toggle": "Show / hide cart",
+      "summary": "Summary",
+      "checkoutFor": "Buy for {xp} XP"
     },
     "ClanDlg": {
       "hint": "Tick this character's in-clan Disciplines (× 5). The others cost × 7.",
@@ -286,7 +300,11 @@
       "dots": "How many dots",
       "notForSale": "Read only: this is not bought with XP.",
       "needs": "Needs:",
-      "added": "Added to cart: {name} ({cost} XP)"
+      "added": "Added to cart: {name} ({cost} XP)",
+      "spec": "Specifications",
+      "desc": "Description",
+      "category": "Category",
+      "tags": "Tags"
     }
   }
 }
