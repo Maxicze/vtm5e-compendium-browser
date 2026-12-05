@@ -69,6 +69,6 @@ await api.pick(spec);                        // okno wyboru dla kreatora postaci
 
 ## Kreator postaci
 
-Gdy aktywny jest też `vtm5e-character-wizard` (Ver. 1.0.0+), kreator wybiera Wady, Zalety, Dyscypliny i moce w oknie
+Gdy aktywny jest też `vtm5e-character-wizard` (Ver. 2.2.0+), kreator wybiera Wady, Zalety, Dyscypliny i moce w oknie
 sklepu ograniczonym do jednej zakładki, z budżetem darmowych kropek (np. 2 kropki Wad, 7 kropek Zalet,
 Dyscypliny klanowe ●● i ●). Bez sklepu kreator działa sam, na własnych formularzach.
