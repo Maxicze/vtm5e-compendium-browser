@@ -438,6 +438,8 @@ export class CompendiumBrowser extends ApplicationV2 {
         }
         if (e.category === "advantage") return e.group ?? (e.folderPath.join(" / ") || L(`Kind.${e.kind}`));
         if (isSheet(e)) return e.loresheet.title;
+        // Alternative Banes (Players Guide) sit after the Clans, under their own header.
+        if (e.kind === "baneVariant") return L("UI.baneVariants");
         return "";
     }
   }
@@ -567,6 +569,7 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   #subline(e) {
     const sub = [];
+    if (e.kind === "baneVariant") return [L("UI.baneVariant"), ...(e.clans ?? []).map((k) => traitLabel("clan", k))].join(" · ");
     if (e.category === "discipline") {
       sub.push(traitLabel("discipline", e.discipline));
       sub.push(e.kind !== "intro" ? F("UI.levelN", { level: e.level }) : L("Filter.about"));

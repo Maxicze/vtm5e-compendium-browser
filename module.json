@@ -2,7 +2,7 @@
   "id": "vtm5e-compendium-browser",
   "title": "W.o.D.5e Compendium Browser & XP Shop",
   "description": "A browser for everything in the Vampire 5e compendiums (Clans, Disciplines by level, Rituals, Predator Types, Merits, Backgrounds, Flaws, Loresheets) with filters by book, kind and level, in Polish or English. Opened for a character it becomes an XP shop: plan purchases in a cart with costs from the V5 rules, then confirm. Works with the VtM5e Zasoby compendium (PL + EN) and the W.o.D.5e Character Creation Wizard.",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "authors": [
     {
       "name": "Maxicze",
@@ -54,5 +54,5 @@
   ],
   "url": "https://github.com/Maxicze/vtm5e-compendium-browser",
   "manifest": "https://github.com/Maxicze/vtm5e-compendium-browser/releases/latest/download/module.json",
-  "download": "https://github.com/Maxicze/vtm5e-compendium-browser/releases/download/Ver.2.2.1/vtm5e-compendium-browser.zip"
+  "download": "https://github.com/Maxicze/vtm5e-compendium-browser/releases/download/Ver.2.2.2/vtm5e-compendium-browser.zip"
 }

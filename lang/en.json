@@ -43,7 +43,9 @@
         "grid": "Tiles",
         "list": "List"
       },
-      "levelsN": "{n} levels"
+      "levelsN": "{n} levels",
+      "baneVariants": "Alternative Banes",
+      "baneVariant": "Alternative Bane"
     },
     "XP": {
       "available": "XP available:",

@@ -43,7 +43,9 @@
         "grid": "Kafelki",
         "list": "Lista"
       },
-      "levelsN": "{n} poz."
+      "levelsN": "{n} poz.",
+      "baneVariants": "Alternatywne Klątwy",
+      "baneVariant": "Alternatywna Klątwa"
     },
     "XP": {
       "available": "Dostępne PD:",

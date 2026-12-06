@@ -86,6 +86,8 @@ export class ProductCard extends ApplicationV2 {
       if (e.group) meta.push(e.group);
     } else if (e.category === "loresheet" || e.category === "bloodline") {
       meta.push(L(`Cat.${e.category}`), e.loresheet?.title ?? "");
+    } else if (e.kind === "baneVariant") {
+      meta.push(L("Cat.clan"), L("UI.baneVariant"), ...(e.clans ?? []).map((k) => traitLabel("clan", k)));
     } else meta.push(L(`Cat.${e.category}`));
     const dotsText = e.noDots ? L("UI.noDots") : e.dots ? dots(e.dots)
       : e.dotChoices ? `${dots(e.dotChoices[0])} – ${dots(e.dotChoices.at(-1))}` : e.variableDots ? "● – ●●●●●" : "";

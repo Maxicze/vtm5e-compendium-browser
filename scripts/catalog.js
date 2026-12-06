@@ -222,6 +222,11 @@ class Catalog {
 
     if (raw.type === "clan") {
       e.category = "clan";
+    } else if (f.baneVariant) {
+      // Alternative Clan Bane (Players Guide): shown with the Clans, never sold for XP.
+      e.category = "clan";
+      e.kind = "baneVariant";
+      e.purchasable = false;
     } else if (raw.type === "predatorType") {
       e.category = "predator";
     } else if (raw.type === "resonance") {
