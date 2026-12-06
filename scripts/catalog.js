@@ -305,7 +305,7 @@ class Catalog {
     const titles = new Map();
     for (const e of sheets) {
       if (e.loresheet.whole) {
-        titles.set(e.loresheet.id, e.name.replace(/\s*[–-]\s*(cała karta|cała linia krwi|whole loresheet|whole bloodline).*$/i, "").trim());
+        titles.set(e.loresheet.id, e.name.replace(/\s*[–-]\s*(cał[aey]|whole)\s.*$/i, "").trim());
       }
     }
     for (const e of sheets) {

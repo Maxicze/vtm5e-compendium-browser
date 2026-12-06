@@ -335,3 +335,7 @@ button.vtmcb-open { flex: 1 1 100%; }
 .vtmcb-disc .vtmcb-name span { font-weight: bold; font-size: 1.08em; }
 .vtmcb-disc .vtmcb-name small { opacity: 0.75; }
 .vtmcb-disc .vtmcb-name a { cursor: pointer; }
+.vtmcb-subtabs { flex: 1 1 100%; display: flex; gap: 0.3rem; }
+.vtmcb-subtabs button { flex: 0 0 auto; width: auto; padding: 0 0.9rem; border-radius: 999px; }
+.vtmcb-subtabs button.active { background: var(--vtmcb-red); color: #fff; border-color: var(--vtmcb-red); }
+.vtmcb-subtabs .n { margin-left: 0.3rem; font-size: 0.8em; opacity: 0.75; }

@@ -22,7 +22,7 @@ się nie myli. Wszystkie tagi są **opcjonalne** i niewidoczne dla graczy.
 >    `flags["maxicze-vtm5e-zasoby"].source = { book, page, pdf }`.
 > 4. Każdej Wadzie (także Wadom Zaplecza, np. „Wada: (•) Nędzarz”) daj `browser.kind: "flaw"`, a grupę opisz w `browser.group`.
 >    Uzupełniaj `browser.dots` dla Zalet/Zaplecza o zmiennej liczbie kropek (lista, np. `[2, 3]` dla „•• lub •••”), `browser.amalgam` dla mocy
->    z Amalgamatem, `browser.clans` dla Kart Fabuły i Zalet tylko dla wybranych klanów oraz
+>    z Amalgamatem, `browser.clans` dla Powiązań Fabularnych, Linii Krwi i Zalet tylko dla wybranych klanów oraz
 >    `browser.purchasable: false` dla wpisów, których nie kupuje się za PD.
 > 5. Nowy rodzaj pakietu (np. nowe Dyscypliny, nowe Zalety) dodaj jak dotąd do `module.json` z
 >    `flags.lang: "pl" | "en"` i nazwą zaczynającą się od `pl-` / `en-`.
@@ -43,7 +43,7 @@ się nie myli. Wszystkie tagi są **opcjonalne** i niewidoczne dla graczy.
 | Tag | Przykład | Znaczenie |
 |---|---|---|
 | `ruleId` | `"core:merit:iron-gullet"` | Ten sam identyfikator w PL i EN, służy do parowania tłumaczeń. |
-| `category` | `"advantage"` | Zakładka przeglądarki: `clan`, `discipline`, `predator`, `bloodPotency`, `advantage`, `loresheet`, `bloodline` (Linia Krwi: kupowana jak poziom Karty Fabuły, osobna zakładka), `handbook` (dziennik podręcznika, patrz niżej), `none` (ukryj). |
+| `category` | `"advantage"` | Zakładka przeglądarki: `clan`, `discipline`, `predator`, `bloodPotency`, `advantage`, `loresheet` (Powiązanie Fabularne, dostępne dla wszystkich), `bloodline` (Linia Krwi: bycie potomkiem klanu, kupowana jak poziom Powiązania Fabularnego, osobna zakładka obok), `handbook` (dziennik podręcznika, patrz niżej), `none` (ukryj). |
 | `kind` | `"merit"` | Dla `advantage`: `merit`, `background`, `flaw`. **Każda Wada ma `flaw`**, także Wady Zaplecza (np. „Wada: (•) Nędzarz” to `flaw`, a to, że należy do Zaplecza/Zasobów, opisuje `group`). Nazwa zaczynająca się od „Wada:”/„Flaw:” i tak liczy się jako Wada. Dla `discipline`: `power`, `ritual`, `ceremony`, `formula`, `intro` (opis Dyscypliny). |
 | `dotChoices` (w `dots`) | `[2, 3]` | Dla wpisów typu „•• lub •••”: lista dozwolonych kropek. |
 | `discipline` | `"animalism"` | Klucz Dyscypliny z wod5e (`animalism`, `auspex`, `celerity`, `dominate`, `fortitude`, `obfuscate`, `potence`, `presence`, `protean`, `sorcery`, `oblivion`, `alchemy`, `rituals`, `ceremonies`). |
@@ -51,7 +51,7 @@ się nie myli. Wszystkie tagi są **opcjonalne** i niewidoczne dla graczy.
 | `dots` | `2` albo `[1, 3]` albo `{ "min": 1, "max": 5 }` albo `0` | Koszt w kropkach. Lista = dozwolone wartości, zakres = dowolna wartość z zakresu. `0` = wpis bez kropek (Zalety i Wady słabej krwi): widoczny, ale nie do kupienia za PD. |
 | `amalgam` | `{ "discipline": "dominate", "level": 3 }` | Wymagany Amalgamat. Sklep nie pozwoli kupić mocy bez niego. |
 | `requires` | `[{ "trait": "skill", "key": "occult", "level": 3 }]` | Inne wymagania (`attribute`, `skill`, `discipline`, `bloodPotency`); sklep pokaże ostrzeżenie. |
-| `clans` | `["toreador"]` | Tylko dla tych klanów (np. Linie Krwi, Karty Fabuły) (klucze jak w kreatorze: `brujah`, `gangrel`, `malkavian`, `nosferatu`, `toreador`, `tremere`, `ventrue`, `banuhaqim`, `hecata`, `lasombra`, `ministry`, `ravnos`, `salubri`, `tzimisce`, `caitiff`, `thinblood`). |
+| `clans` | `["toreador"]` | Tylko dla tych klanów (Linie Krwi zawsze; dla nich to twarda blokada) (klucze jak w kreatorze: `brujah`, `gangrel`, `malkavian`, `nosferatu`, `toreador`, `tremere`, `ventrue`, `banuhaqim`, `hecata`, `lasombra`, `ministry`, `ravnos`, `salubri`, `tzimisce`, `caitiff`, `thinblood`). |
 | `group` | `"Zaplecze / Sprzymierzeńcy"` | Nagłówek grupy na liście (zamiast ścieżki folderów). |
 | `tags` | `["schronienie", "mityczne"]` | Dodatkowe słowa do wyszukiwania i filtrowania. |
 | `purchasable` | `false` | Wpis tylko do czytania (nie da się go dodać do koszyka). |

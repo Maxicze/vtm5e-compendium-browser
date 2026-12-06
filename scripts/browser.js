@@ -279,7 +279,7 @@ export class CompendiumBrowser extends ApplicationV2 {
   /* ----- left column: categories and filters ----- */
 
   #categories() {
-    const cats = ["clan", "discipline", "predator", "bloodPotency", ...ADV_KINDS.map((k) => `advantage:${k}`), "loresheet", "bloodline"];
+    const cats = ["clan", "discipline", "predator", "bloodPotency", ...ADV_KINDS.map((k) => `advantage:${k}`), "sheets"];
     if (Object.keys(this.handbookData ?? catalog.books).length) cats.push("handbooks");
     return this.actor ? ["traits", ...cats] : cats;
   }
@@ -307,9 +307,11 @@ export class CompendiumBrowser extends ApplicationV2 {
     }
     const icons = { traits: "fa-sliders", clan: "fa-users", discipline: "fa-hand-sparkles", predator: "fa-paw",
       bloodPotency: "fa-droplet", "advantage:merit": "fa-star", "advantage:background": "fa-house-chimney",
-      "advantage:flaw": "fa-heart-crack", loresheet: "fa-scroll", bloodline: "fa-dna", handbooks: "fa-book-open" };
+      "advantage:flaw": "fa-heart-crack", sheets: "fa-scroll", handbooks: "fa-book-open" };
     counts.handbooks = this.#books().length;
+    counts.sheets = (counts.loresheet ?? 0) + (counts.bloodline ?? 0);
     const isActive = (c) => {
+      if (c === "sheets") return isSheet({ category: st.category });
       const { category, kind } = navKey(c);
       return st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)));
     };
@@ -400,7 +402,8 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (st.affordableOnly && this.actor) active.push(["affordableOnly", "", L("Filter.affordable")]);
     const list = st.category !== "traits" && st.category !== "handbooks";
     return `<div class="vtmcb-toolbar">
-      <h2>${esc(st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
+      <h2>${esc(st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : isSheet({ category: st.category }) ? L("Cat.sheets") : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
+      ${isSheet({ category: st.category }) ? this.#sheetTabsHTML() : ""}
       ${list ? `<div class="tools">
         <label>${esc(L("Filter.sort"))} <select name="sort">${["group", "name", "level", "book"].map((s) =>
           `<option value="${s}" ${st.sort === s ? "selected" : ""}>${esc(L(`Sort.${s}`))}</option>`).join("")}</select></label>
@@ -505,6 +508,14 @@ export class CompendiumBrowser extends ApplicationV2 {
     }
     box.innerHTML = html + "</ul>";
     box.scrollTop = scroll;
+  }
+
+  /** Sub-tabs of "Loresheets": Lore Connections (for everyone) and Bloodlines (descendants of a clan). */
+  #sheetTabsHTML() {
+    const n = (c) => new Set(this.entries.filter((e) => e.category === c && this.#baseMatch(e) && e.loresheet).map((e) => e.loresheet.id)).size;
+    return `<div class="vtmcb-subtabs">${[["loresheet", "fa-scroll"], ["bloodline", "fa-dna"]].map(([c, icon]) =>
+      `<button type="button" data-action="category" data-category="${c}" class="${this.state.category === c ? "active" : ""}">
+        <i class="fas ${icon}"></i> ${esc(L(`Cat.${c}`))} <span class="n">${n(c)}</span></button>`).join("")}</div>`;
   }
 
   /**
@@ -892,7 +903,13 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   static #onCategory(event, target) {
     const st = this.state;
-    const { category, kind } = navKey(target.dataset.category);
+    let { category, kind } = navKey(target.dataset.category);
+    // "Loresheets" holds two sub-tabs; the main tab reopens the one used last.
+    if (category === "sheets") {
+      if (isSheet({ category: st.category })) return;
+      category = st.sheetTab ?? "loresheet";
+    }
+    if (isSheet({ category })) st.sheetTab = category;
     if (st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)))) return;
     st.category = category;
     st.levels = new Set(); st.kinds = new Set(kind ? [kind] : []); st.group = ""; st.books = new Set();

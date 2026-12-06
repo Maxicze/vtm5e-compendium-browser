@@ -66,9 +66,10 @@
       "predator": "Predator Types",
       "bloodPotency": "Blood Potency",
       "advantage": "Merits, Backgrounds & Flaws",
-      "loresheet": "Loresheets",
+      "loresheet": "Lore Connections",
       "handbooks": "Handbooks",
-      "bloodline": "Bloodlines"
+      "bloodline": "Bloodlines",
+      "sheets": "Loresheets"
     },
     "Filter": {
       "discipline": "Discipline",
@@ -79,7 +80,7 @@
       "kind": "Kind",
       "group": "Group",
       "dots": "Dots",
-      "loresheet": "Loresheet",
+      "loresheet": "Lore Connection",
       "wholeSheet": "whole sheet",
       "book": "Source",
       "showEN": "Show untranslated entries (EN)",
@@ -140,7 +141,7 @@
     "Warn": {
       "clans": "Only for clan: {clans}.",
       "requires": "Needs: {trait} {level}.",
-      "otherLoresheet": "This character already has a Loresheet: {name}. A second one is taken only in special cases or with the Storyteller’s approval."
+      "otherLoresheet": "This character already has a Lore Connection: {name}. A second one is taken only in special cases or with the Storyteller’s approval."
     },
     "Trait": {
       "bloodPotency": "Blood Potency",
@@ -318,10 +319,10 @@
       "tags": "Tags"
     },
     "Lore": {
-      "title": "A second Loresheet",
+      "title": "A second Lore Connection",
       "note": "Note:",
-      "rule": "a character may take more than one Loresheet only in special cases or with the Storyteller’s approval.",
-      "has": "{name} already has a Loresheet (or has one in the cart): {sheet}.",
+      "rule": "a character may take more than one Lore Connection only in special cases or with the Storyteller’s approval.",
+      "has": "{name} already has a Lore Connection (or has one in the cart): {sheet}.",
       "adding": "You are adding a dot from another one: {sheet}.",
       "understood": "I understand, the Storyteller agreed",
       "add": "Add to cart"

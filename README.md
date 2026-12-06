@@ -6,9 +6,9 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
 ## Przeglądarka
 
 - **Otwieranie:** przycisk **Przeglądarka kompendium** na górze zakładki Przedmioty (Items).
-- Zakładki: Klany, Dyscypliny i rytuały, Typy Drapieżnictwa, Moc Krwi, **Zalety**, **Zaplecze**, **Wady**, Karty Fabuły, Linie Krwi, Podręczniki.
+- Zakładki: Klany, Dyscypliny i rytuały, Typy Drapieżnictwa, Moc Krwi, **Zalety**, **Zaplecze**, **Wady**, Powiązania Fabularne (Loresheets), Linie Krwi, Podręczniki.
 - Filtry: Dyscyplina (np. tylko Animalizm), poziom 1–5 i opis Dyscypliny,
-  grupa (folder), liczba kropek, konkretna Karta Fabuły i jej poziom, **źródło (książka)**.
+  grupa (folder), liczba kropek, konkretne Powiązanie Fabularne lub Linia Krwi i ich poziom, **źródło (książka)**.
 - Sortowanie: grupami, A–Z, po poziomie/kropkach, po źródle i stronie. Wyszukiwanie po polsku i angielsku (opcjonalnie w opisach).
 - **PL / EN** w nagłówku. W widoku polskim wpisy bez polskiego tłumaczenia (np. Gehenna War) są pokazywane po angielsku,
   z oznaczeniem **EN** (można je ukryć).
@@ -24,7 +24,7 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
   albo wybór postaci w nagłówku przeglądarki. Po skończeniu kreatora postaci (`vtm5e-character-wizard`) sklep
   otwiera się sam, a do historii trafia startowe PD z podręcznika (Dziecię i Słaba Krew 0, Nowonarodzony 15, Ancilla 35).
 - Zakładka **Cechy**: Atrybuty, Umiejętności, Specjalizacje, Dyscypliny i Moc Krwi z ceną następnej kropki.
-- W zakładkach Dyscyplin, Zalet i Kart Fabuły każdy wpis ma cenę dla tej postaci albo powód, dla którego nie da się go kupić
+- W zakładkach Dyscyplin, Zalet, Powiązań Fabularnych i Linii Krwi każdy wpis ma cenę dla tej postaci albo powód, dla którego nie da się go kupić
   (za mały poziom Dyscypliny, brak Amalgamatu, postać już to ma, Wady nie są kupowane za PD).
 - Wszystko trafia najpierw do **koszyka** (zapisany na postaci, więc plan przetrwa zamknięcie okna). Koszty liczą się
   po kolei: dwie kropki Animalizmu to 2×7, potem 3×7. Kolejność można zmieniać. Przy kropce Dyscypliny w koszyku
@@ -44,7 +44,7 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
 | Dyscyplina Pariasa | nowy poziom × 6 |
 | Rytuał Magii Krwi / Ceremonia Zapomnienia | poziom × 3 |
 | Formuła słabej krwi | poziom × 3 |
-| Atut (Zaleta, Zaplecze, poziom Karty Fabuły) | 3 za kropkę |
+| Atut (Zaleta, Zaplecze, poziom Powiązania Fabularnego lub Linii Krwi) | 3 za kropkę |
 | Moc Krwi | nowy poziom × 10 |
 
 Ograniczenia z podręcznika:

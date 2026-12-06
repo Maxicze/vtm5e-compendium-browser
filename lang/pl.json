@@ -66,9 +66,10 @@
       "predator": "Typy Drapieżnictwa",
       "bloodPotency": "Moc Krwi",
       "advantage": "Zalety, Zaplecze i Wady",
-      "loresheet": "Karty Fabuły",
+      "loresheet": "Powiązania Fabularne",
       "handbooks": "Podręczniki",
-      "bloodline": "Linie Krwi"
+      "bloodline": "Linie Krwi",
+      "sheets": "Karty Fabuły"
     },
     "Filter": {
       "discipline": "Dyscyplina",
@@ -79,8 +80,8 @@
       "kind": "Rodzaj",
       "group": "Grupa",
       "dots": "Kropki",
-      "loresheet": "Karta Fabuły",
-      "wholeSheet": "cała karta",
+      "loresheet": "Powiązanie Fabularne",
+      "wholeSheet": "całość",
       "book": "Źródło",
       "showEN": "Pokaż wpisy bez tłumaczenia (EN)",
       "showENHint": "Wpisy, których nie ma w polskim kompendium, np. z Gehenna War",
@@ -140,7 +141,7 @@
     "Warn": {
       "clans": "Tylko dla klanu: {clans}.",
       "requires": "Wymaga: {trait} {level}.",
-      "otherLoresheet": "Postać ma już Kartę Fabuły: {name}. Drugą bierze się tylko w szczególnych przypadkach albo za zgodą Narratora."
+      "otherLoresheet": "Postać ma już Powiązanie Fabularne: {name}. Drugie bierze się tylko w szczególnych przypadkach albo za zgodą Narratora."
     },
     "Trait": {
       "bloodPotency": "Moc Krwi",
@@ -318,11 +319,11 @@
       "tags": "Tagi"
     },
     "Lore": {
-      "title": "Druga Karta Fabuły",
+      "title": "Drugie Powiązanie Fabularne",
       "note": "Uwaga:",
-      "rule": "więcej niż jedną Kartę Fabuły można kupić tylko w szczególnych przypadkach albo za zgodą Narratora.",
-      "has": "{name} ma już Kartę Fabuły (albo ma ją w koszyku): {sheet}.",
-      "adding": "Dodajesz kropkę z innej: {sheet}.",
+      "rule": "więcej niż jedno Powiązanie Fabularne można kupić tylko w szczególnych przypadkach albo za zgodą Narratora.",
+      "has": "{name} ma już Powiązanie Fabularne (albo ma je w koszyku): {sheet}.",
+      "adding": "Dodajesz kropkę z innego: {sheet}.",
       "understood": "Rozumiem, Narrator się zgodził",
       "add": "Dodaj do koszyka"
     },
@@ -338,7 +339,7 @@
       },
       "help": {
         "flaws": "Wybierz Wady za dokładnie {n} kropek. Wady z Typu Drapieżnictwa nie liczą się do tej puli.",
-        "advantages": "Rozdaj {n} darmowych kropek na Zalety, Zaplecze lub poziomy Kart Fabuły. Zalety z Typu Drapieżnictwa nie liczą się do tej puli.",
+        "advantages": "Rozdaj {n} darmowych kropek na Zalety, Zaplecze lub poziomy Powiązań Fabularnych. Zalety z Typu Drapieżnictwa nie liczą się do tej puli.",
         "thinBanned": "Wampir Słabej Krwi nie może przy tworzeniu wziąć Więzi, Mauli, Sług ani Statusu.",
         "thinblood": "Weź od 1 do 3 Zalet Słabej Krwi i tyle samo Wad Słabej Krwi. Nie mają kropek i nie liczą się do puli 7 / 2.",
         "disciplines": "Kliknij kropki: jedna Dyscyplina na ●●, druga na ●. Złote kropki pochodzą z Typu Drapieżnictwa lub Zalet.",
