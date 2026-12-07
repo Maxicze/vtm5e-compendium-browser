@@ -25,7 +25,7 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
   otwiera się sam, a do historii trafia startowe PD z podręcznika (Dziecię i Słaba Krew 0, Nowonarodzony 15, Ancilla 35).
 - Zakładka **Cechy**: Atrybuty, Umiejętności, Specjalizacje, Dyscypliny i Moc Krwi z ceną następnej kropki.
 - W zakładkach Dyscyplin, Zalet, Powiązań Fabularnych i Linii Krwi każdy wpis ma cenę dla tej postaci albo powód, dla którego nie da się go kupić
-  (za mały poziom Dyscypliny, brak Amalgamatu, postać już to ma, Wady nie są kupowane za PD).
+  (za mały poziom Dyscypliny, brak Amalgamatu, postać już to ma, Wady nie są kupowane za PD poza Wadą zakorzenionej Dyscypliny).
 - Wszystko trafia najpierw do **koszyka** (zapisany na postaci, więc plan przetrwa zamknięcie okna). Koszty liczą się
   po kolei: dwie kropki Animalizmu to 2×7, potem 3×7. Kolejność można zmieniać. Przy kropce Dyscypliny w koszyku
   wybiera się moc, którą ta kropka daje.
@@ -51,6 +51,11 @@ Ograniczenia z podręcznika:
 - **Moc Krwi** nie przekroczy maksimum dla pokolenia z karty (s. 214: 13.–12. pokolenie 3, 11.–10. 4, 9. 5 … 4. 10;
   Słaba Krew 0, s. 215). Wyżej tylko przez diablerie i zmianę pokolenia na karcie.
 - **Słaba Krew** kupuje tylko Alchemię Słabej Krwi i Dyscypliny, w których ma już kropki (np. z Bliskości Dyscypliny).
+- **Wada zakorzenionej Dyscypliny** (Tattered Façade s. 108): jedyna Wada, którą bierze się w sklepie (0 PD, za zgodą
+  Narratora). Wymaga co najmniej 3 kropek w tej Dyscyplinie, postać może mieć tylko jedną, a zwykle tylko dla Dyscypliny
+  klanowej (Pariasów to nie dotyczy). Odblokowuje dodatkowe moce o łącznym poziomie 3, bez podnoszenia poziomu
+  Dyscypliny: każda kosztuje poziom mocy × mnożnik Dyscypliny (np. Ventrue: moc 1. poziomu Dominacji za 5 PD).
+  Moce kupione w ten sposób nie zajmują miejsc z kropek Dyscypliny.
 
 Narrator może zmienić tabelę (Ustawienia modułu → **Sklep: koszty PD**) i pozwolić na zakupy na minusie.
 Dyscypliny klanowe wynikają z klanu na karcie; dla klanu, którego sklep nie rozpozna, albo przy zasadach domowych

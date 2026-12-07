@@ -9,11 +9,13 @@
  *  skill      { key }                      +1 dot
  *  specialty  { skill, name }
  *  discipline { key, power?: uuid }        +1 dot, optionally with the power it unlocks
- *  power      { uuid, discipline, level, mode: "free" | "ritual" | "ceremony" | "formula" }
- *  advantage  { uuid, dots, ownedId? }     Merit / Background / Loresheet level (Flaws are not bought)
+ *  power      { uuid, discipline, level, mode: "free" | "ritual" | "ceremony" | "formula" | "ingrained" }
+ *             ingrained: an extra power through an Ingrained Discipline Flaw (3 ranks, rating unchanged)
+ *  advantage  { uuid, dots, ownedId? }     Merit / Background / Loresheet level (Flaws are not bought,
+ *                                          except an Ingrained Discipline Flaw, taken for 0 XP)
  *  bloodPotency {}                         +1 dot
  */
-import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey, thinBloodDisciplines, bloodPotencyMax } from "./rules.js";
+import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey, clanDisciplines, thinBloodDisciplines, bloodPotencyMax } from "./rules.js";
 import { L, F, traitLabel } from "./i18n.js";
 
 const ATTRIBUTE_KEYS = Object.values(ATTRIBUTES).flat();
@@ -27,19 +29,35 @@ export async function setCart(actor, lines) {
   await actor.setFlag(MODULE_ID, "cart", lines);
 }
 
-/** Owned powers: by compendium uuid and by name, plus how many each Discipline has. */
+/** Ranks of extra powers an Ingrained Discipline Flaw opens (Tattered Façade p. 108). */
+export const INGRAINED_RANKS = 3;
+
+/**
+ * Owned powers: by compendium uuid and by name, plus how many each Discipline has.
+ * Powers bought through an Ingrained Discipline Flaw (flag "ingrained") do not take a Discipline dot's slot:
+ * their levels are counted apart.
+ */
 function ownedPowers(actor) {
   const uuids = new Set();
   const names = new Set();
   const perDiscipline = {};
+  const ingrainedUsed = {};
   for (const i of actor.items) {
     if (i.type !== "power") continue;
     if (i._stats?.compendiumSource) uuids.add(i._stats.compendiumSource);
     names.add(i.name);
     const d = i.system?.discipline;
-    if (DISCIPLINES.includes(d)) perDiscipline[d] = (perDiscipline[d] ?? 0) + 1;
+    if (!DISCIPLINES.includes(d)) continue;
+    if (i.getFlag?.(MODULE_ID, "ingrained") ?? i.flags?.[MODULE_ID]?.ingrained) ingrainedUsed[d] = (ingrainedUsed[d] ?? 0) + (Number(i.system?.level) || 1);
+    else perDiscipline[d] = (perDiscipline[d] ?? 0) + 1;
   }
-  return { uuids, names, perDiscipline };
+  return { uuids, names, perDiscipline, ingrainedUsed };
+}
+
+/** Ingrained Discipline Flaws the character has: [{ key, name }]. */
+function ingrainedFlaws(actor) {
+  return actor.items.filter((i) => i.type === "feature" && i.flags?.[ZASOBY]?.ingrainedDiscipline)
+    .map((i) => ({ key: i.flags[ZASOBY].ingrainedDiscipline, name: i.name }));
 }
 
 /** The character as it is now, as plain numbers the cart can raise. */
@@ -56,6 +74,9 @@ export function snapshot(actor) {
   s.powerUuids = owned.uuids;
   s.powerNames = owned.names;
   s.powerCount = { ...owned.perDiscipline };
+  // The one Ingrained Discipline Flaw a character may have: which Discipline, and ranks of extra powers left.
+  const flaw = ingrainedFlaws(actor)[0];
+  s.ingrained = flaw ? { key: flaw.key, name: flaw.name, left: Math.max(0, INGRAINED_RANKS - (owned.ingrainedUsed[flaw.key] ?? 0)) } : null;
   s.advantages = new Map(actor.items.filter((i) => i.type === "feature")
     .map((i) => [i._stats?.compendiumSource ?? `name:${i.name}`, i]));
   s.cartAdvantages = new Set();
@@ -165,6 +186,15 @@ export function evaluate(actor, cart, lookup) {
           if ((s.powerCount[entry.discipline] ?? 0) >= dots) r.error = L("Err.noFreeSlot");
           else r.error = checkPower(entry, dots);
           if (!r.error) { takePower(entry); s.powerCount[entry.discipline] = (s.powerCount[entry.discipline] ?? 0) + 1; }
+        } else if (line.mode === "ingrained") {
+          // Ingrained Discipline Flaw: priced as if that level were bought for the first time, the rating stays.
+          const dots = s.disciplines[entry.discipline] ?? 0;
+          const mult = disciplineMultiplier(actor, entry.discipline);
+          r.detail = F("Cost.ingrained", { level: entry.level, mult });
+          if (s.ingrained?.key !== entry.discipline) r.error = F("Err.noIngrained", { discipline: traitLabel("discipline", entry.discipline) });
+          else if (entry.level > s.ingrained.left) r.error = F("Err.ingrainedRanks", { left: s.ingrained.left, max: INGRAINED_RANKS });
+          else r.error = checkPower(entry, dots);
+          if (!r.error) { takePower(entry); s.ingrained.left -= entry.level; r.cost = entry.level * mult; }
         } else {
           const need = line.mode === "formula" ? "alchemy" : EXTRA_POWERS[entry.discipline];
           const mult = line.mode === "formula" ? c.formula : c.ritual;
@@ -182,6 +212,22 @@ export function evaluate(actor, cart, lookup) {
         r.label = entry ? entry.name : "?";
         r.dots = dots;
         r.detail = F("Cost.advantage", { dots, mult: c.advantage });
+        if (entry?.ingrained) {
+          // Ingrained Discipline Flaw: taken for 0 XP with the Storyteller's consent (Tattered Façade p. 108).
+          r.dots = 0;
+          r.detail = L("Cost.ingrainedFlaw");
+          const key = entry.ingrained;
+          if (s.ingrained || ingrainedFlaws(actor).length) r.error = F("Err.ingrainedOne", { name: s.ingrained?.name ?? "" });
+          else if ((s.disciplines[key] ?? 0) < 3) r.error = F("Err.ingrainedDots", { discipline: traitLabel("discipline", key) });
+          else {
+            s.ingrained = { key, name: entry.name, left: INGRAINED_RANKS };
+            s.cartAdvantages.add(line.uuid);
+            const clan = clanKey(actor);
+            r.ingrainedWarn = [L("Warn.ingrainedConsent"),
+              clan !== "caitiff" && !clanDisciplines(actor).includes(key) ? L("Warn.ingrainedClan") : null].filter(Boolean).join(" ");
+          }
+          break;
+        }
         if (!entry) r.error = L("Err.missingEntry");
         else if (entry.kind === "flaw") r.error = L("Err.flaw");
         else if (entry.purchasable === false) r.error = L("Err.notPurchasable");
@@ -222,6 +268,7 @@ export function evaluate(actor, cart, lookup) {
     // Tagged requirements only warn: the Storyteller has the last word.
     const tagged = lookup(line.power ?? line.uuid);
     if (tagged && !r.error) r.warn = requirementWarning(actor, tagged, s);
+    if (r.ingrainedWarn) r.warn = [r.ingrainedWarn, r.warn].filter(Boolean).join(" ");
     if (r.otherLoresheet) r.warn = [F("Warn.otherLoresheet", { name: r.otherLoresheet }), r.warn].filter(Boolean).join(" ");
     if (!r.error) total += r.cost;
     out.push(r);
@@ -283,7 +330,7 @@ export async function checkout(actor, cart, lookup) {
   };
   for (const l of valid) {
     if (l.kind === "discipline" && l.power) items.push(await copy(l.power));
-    if (l.kind === "power") items.push(await copy(l.uuid));
+    if (l.kind === "power") items.push(await copy(l.uuid, l.mode === "ingrained" ? { flags: { [MODULE_ID]: { ingrained: true } } } : {}));
     if (l.kind === "advantage") {
       const owned = l.ownedId ? actor.items.get(l.ownedId) : null;
       if (owned) raise.push({ _id: owned.id, "system.points": (Number(owned.system.points) || 0) + l.dots });

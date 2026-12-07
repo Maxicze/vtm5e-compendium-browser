@@ -116,6 +116,8 @@
       "fixed": "stały koszt",
       "perLevel": "nowy poziom × {mult}",
       "flat": "{cost} PD",
+      "ingrained": "Wada zakorzenionej Dyscypliny: poziom {level} × {mult}, bez nowej kropki",
+      "ingrainedFlaw": "Wada bez kropek, 0 PD",
       "disciplines": "Klanowa: nowy poziom × {clan}, inna × {other}, Pariasa × {caitiff}. Każda kropka daje jedną moc na tym poziomie lub niższym."
     },
     "Err": {
@@ -132,6 +134,10 @@
       "specialtySkill": "Specjalizacja wymaga co najmniej 1 kropki w Umiejętności.",
       "specialtyOwned": "Postać już ma tę Specjalizację.",
       "noFreeSlot": "Brak wolnego miejsca na moc. Kup kolejną kropkę Dyscypliny.",
+      "noIngrained": "Dodatkowe moce bez kropki daje tylko Wada zakorzenionej Dyscypliny ({discipline}).",
+      "ingrainedRanks": "Wada zakorzenionej Dyscypliny daje moce o łącznym poziomie {max}; zostało {left}.",
+      "ingrainedOne": "Postać może mieć tylko jedną Wadę zakorzenionej Dyscypliny (ma już: {name}).",
+      "ingrainedDots": "Wada zakorzenionej Dyscypliny wymaga co najmniej 3 kropek w Dyscyplinie {discipline} (Tattered Façade s. 108).",
       "needs": "Wymaga: {discipline} {level}.",
       "flaw": "Wad nie kupuje się za PD.",
       "notPurchasable": "Tego nie kupuje się za PD.",
@@ -141,6 +147,8 @@
       "bloodlineClan": "Ta Linia Krwi jest tylko dla klanu: {clans}."
     },
     "Warn": {
+      "ingrainedConsent": "Wymaga zgody Narratora.",
+      "ingrainedClan": "Zwykle tylko dla Dyscyplin klanowych (Narrator może zrobić wyjątek).",
       "clans": "Tylko dla klanu: {clans}.",
       "requires": "Wymaga: {trait} {level}.",
       "otherLoresheet": "Postać ma już Powiązanie Fabularne: {name}. Drugie bierze się tylko w szczególnych przypadkach albo za zgodą Narratora."
@@ -159,7 +167,8 @@
       "clanLine": "klan: {clan}",
       "editClanHint": "Zmień, które Dyscypliny są klanowe dla tej postaci",
       "powerHint": "Kropka kupiona tutaj daje wolne miejsce na moc: wybierz ją w koszyku albo kup moc z zakładki Dyscypliny.",
-      "thinHint": "Słaba Krew: do kupienia tylko Alchemia Słabej Krwi i Dyscypliny, w których postać ma już kropki."
+      "thinHint": "Słaba Krew: do kupienia tylko Alchemia Słabej Krwi i Dyscypliny, w których postać ma już kropki.",
+      "ingrainedHint": "{name}: dodatkowe moce w Dyscyplinie {discipline} bez podnoszenia jej poziomu, łącznie do poziomu {max} (zostało {left}). Koszt: poziom mocy × mnożnik Dyscypliny."
     },
     "Cart": {
       "pickActor": "Wybierz postać na górze okna (albo otwórz sklep z zakładki Doświadczenie na karcie), żeby kupować za PD.",

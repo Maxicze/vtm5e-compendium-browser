@@ -116,6 +116,8 @@
       "fixed": "fixed cost",
       "perLevel": "new level × {mult}",
       "flat": "{cost} XP",
+      "ingrained": "Ingrained Discipline Flaw: level {level} × {mult}, no new dot",
+      "ingrainedFlaw": "Flaw without dots, 0 XP",
       "disciplines": "In-clan: new level × {clan}, other × {other}, Caitiff × {caitiff}. Each dot gives one power of that level or lower."
     },
     "Err": {
@@ -132,6 +134,10 @@
       "specialtySkill": "A Specialty needs at least 1 dot in the Skill.",
       "specialtyOwned": "The character already has this Specialty.",
       "noFreeSlot": "No free power slot. Buy another Discipline dot.",
+      "noIngrained": "Extra powers without a new dot come only from an Ingrained Discipline Flaw ({discipline}).",
+      "ingrainedRanks": "An Ingrained Discipline Flaw opens {max} ranks of powers; {left} left.",
+      "ingrainedOne": "A character may take only one Ingrained Discipline Flaw (already has: {name}).",
+      "ingrainedDots": "An Ingrained Discipline Flaw needs at least 3 dots in {discipline} (Tattered Façade p. 108).",
       "needs": "Needs: {discipline} {level}.",
       "flaw": "Flaws are not bought with XP.",
       "notPurchasable": "This is not bought with XP.",
@@ -141,6 +147,8 @@
       "bloodlineClan": "This Bloodline is only for clan: {clans}."
     },
     "Warn": {
+      "ingrainedConsent": "Needs the Storyteller's consent.",
+      "ingrainedClan": "Usually only for in-clan Disciplines (the Storyteller may waive this).",
       "clans": "Only for clan: {clans}.",
       "requires": "Needs: {trait} {level}.",
       "otherLoresheet": "This character already has a Lore Connection: {name}. A second one is taken only in special cases or with the Storyteller’s approval."
@@ -159,7 +167,8 @@
       "clanLine": "clan: {clan}",
       "editClanHint": "Change which Disciplines are in-clan for this character",
       "powerHint": "A dot bought here gives a free power slot: pick the power in the cart, or buy one from the Disciplines tab.",
-      "thinHint": "Thin-blood: only Thin-Blood Alchemy and Disciplines the character already has dots in can be bought."
+      "thinHint": "Thin-blood: only Thin-Blood Alchemy and Disciplines the character already has dots in can be bought.",
+      "ingrainedHint": "{name}: extra {discipline} powers without raising the rating, {max} ranks in all ({left} left). Cost: power level × the Discipline's multiplier."
     },
     "Cart": {
       "pickActor": "Pick a character at the top of the window (or open the shop from the sheet's Experience tab) to spend XP.",

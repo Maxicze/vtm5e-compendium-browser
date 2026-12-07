@@ -6,7 +6,7 @@
 import { MODULE_ID, ZASOBY, WIZARD, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, norm, costs,
   clanKey, clanDisciplines, disciplineMultiplier, thinBloodDisciplines, CLAN_DISCIPLINES } from "./rules.js";
 import { catalog, DISCIPLINE_ORDER, isSheet } from "./catalog.js";
-import { getCart, setCart, evaluate, checkout, requirementWarning } from "./cart.js";
+import { getCart, setCart, evaluate, checkout, requirementWarning, INGRAINED_RANKS } from "./cart.js";
 import { L, F, esc, traitLabel } from "./i18n.js";
 import { ProductCard } from "./product.js";
 
@@ -675,15 +675,20 @@ export class CompendiumBrowser extends ApplicationV2 {
         const s = evaluate(this.actor, cart, this.lookup).state;
         const have = s.disciplines[e.discipline] ?? 0;
         if ((s.powerCount[e.discipline] ?? 0) < have && e.level <= have) line = { kind: "power", uuid: e.uuid, mode: "free" };
+        // Ingrained Discipline Flaw: an extra power without a new dot, while ranks are left.
+        else if (s.ingrained?.key === e.discipline && e.level <= have && e.level <= s.ingrained.left) line = { kind: "power", uuid: e.uuid, mode: "ingrained" };
         else if ((e.discipline === "alchemy" || e.kind === "formula") && e.level <= have) line = { kind: "power", uuid: e.uuid, mode: "formula" };
         else line = { kind: "discipline", key: e.discipline, power: e.uuid };
       } else if (EXTRA_POWERS[e.discipline]) {
         line = { kind: "power", uuid: e.uuid, mode: e.discipline === "ceremonies" ? "ceremony" : "ritual" };
       } else return null;
     } else if (e.category === "advantage") {
-      if (e.kind === "flaw") return { ok: false, reason: L("Err.flaw") };
-      const owned = this.actor.items.find((i) => i._stats?.compendiumSource === e.uuid);
-      line = { kind: "advantage", uuid: e.uuid, dots: chosen ?? e.dots ?? e.dotChoices?.[0] ?? 1, ownedId: owned?.id ?? null };
+      if (e.ingrained) line = { kind: "advantage", uuid: e.uuid, dots: 0 };
+      else if (e.kind === "flaw") return { ok: false, reason: L("Err.flaw") };
+      else {
+        const owned = this.actor.items.find((i) => i._stats?.compendiumSource === e.uuid);
+        line = { kind: "advantage", uuid: e.uuid, dots: chosen ?? e.dots ?? e.dotChoices?.[0] ?? 1, ownedId: owned?.id ?? null };
+      }
     } else if (isSheet(e)) {
       if (!e.loresheet || e.loresheet.whole) return null;
       line = { kind: "advantage", uuid: e.uuid, dots: e.loresheet.level || 1 };
@@ -790,6 +795,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       html += row("discipline", d, traitLabel("discipline", d), now.disciplines[d], plan.disciplines[d], 5, tag);
     }
     html += `</ul><p class="vtmcb-hint">${esc(L("Trait.powerHint"))}</p>`;
+    if (plan.ingrained) html += `<p class="vtmcb-hint"><i class="fas fa-link"></i> ${esc(F("Trait.ingrainedHint", { name: plan.ingrained.name, discipline: traitLabel("discipline", plan.ingrained.key), left: plan.ingrained.left, max: INGRAINED_RANKS }))}</p>`;
     html += `<h3>${esc(L("Trait.bloodPotency"))} <small>${esc(F("Cost.perLevel", { mult: c.bloodPotency }))}</small></h3><ul>`
       + row("bloodPotency", "", L("Trait.bloodPotency"), now.bloodPotency, plan.bloodPotency, 10) + `</ul></section>`;
     return html + `</div>`;

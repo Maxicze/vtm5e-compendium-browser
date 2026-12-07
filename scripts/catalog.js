@@ -277,6 +277,7 @@ class Catalog {
       e.dots = null;
       e.dotChoices = null;
       e.discipline = f.ingrainedDiscipline;
+      e.ingrained = f.ingrainedDiscipline;
       e.search += " " + norm(f.ingrainedDiscipline);
     }
     // Tagged as a Loresheet / Bloodline without the loresheet flags: the level comes from the tags.
