@@ -326,6 +326,7 @@
       "added": "Dodano do koszyka: {name} ({cost} PD)",
       "spec": "Specyfikacja",
       "desc": "Opis",
+      "bane": "Klątwa",
       "category": "Kategoria",
       "tags": "Tagi"
     },

@@ -8,7 +8,10 @@
  *  Counterparts share an item id, or are linked by flags: mirror, loresheet {id, level}, loresheetPage, disciplineIntro.
  * Without it: every wod5e Item compendium, as they are.
  */
-import { ZASOBY, DISCIPLINES, EXTRA_POWERS, parseAmalgam, norm } from "./rules.js";
+import { ZASOBY, DISCIPLINES, EXTRA_POWERS, parseAmalgam, norm, clanKeyOf } from "./rules.js";
+
+/** Clan Bane and Alternative Banes: listed on their clan's card, not as entries of their own. */
+export const BANE_KINDS = new Set(["bane", "baneVariant"]);
 
 const INDEX_FIELDS = ["folder", "system.description", "system.discipline", "system.level", "system.featuretype",
   "system.points", "system.source", `flags.${ZASOBY}`];
@@ -161,7 +164,29 @@ class Catalog {
       entries.push(...extra);
     }
     this.#linkLoresheets(entries);
+    this.#linkBanes(entries);
     return entries.filter((e) => e.category && !e.hidden);
+  }
+
+  /** Each clan gets its Bane and Alternative Banes (by clan key, else by sharing the clan's folder). */
+  #linkBanes(entries) {
+    const byKey = new Map(), byFolder = new Map();
+    for (const c of entries) {
+      if (c.category !== "clan" || BANE_KINDS.has(c.kind)) continue;
+      c.banes = [];
+      c.clanKey = c.clans?.[0] ?? clanKeyOf(c._id, c.name);
+      if (c.clanKey && !byKey.has(c.clanKey)) byKey.set(c.clanKey, c);
+      if (c.folderPath[0]) byFolder.set(`${c.pack}|${c.folderPath[0]}`, c);
+    }
+    for (const b of entries) {
+      if (b.category !== "clan" || !BANE_KINDS.has(b.kind)) continue;
+      const c = byKey.get(b.clans?.[0]) ?? byFolder.get(`${b.pack}|${b.folderPath[0]}`);
+      if (!c) continue;
+      b.parentClan = c.uuid;
+      c.banes.push(b);
+      c.search += " " + norm(b.name);
+    }
+    for (const c of entries) if (c.banes?.length > 1) c.banes.sort((a, b) => (a.kind === "bane" ? 0 : 1) - (b.kind === "bane" ? 0 : 1) || a.name.localeCompare(b.name));
   }
 
   #folderPath(folders, id) {
@@ -222,11 +247,13 @@ class Catalog {
 
     if (raw.type === "clan") {
       e.category = "clan";
-    } else if (f.baneVariant) {
-      // Alternative Clan Bane (Players Guide): shown with the Clans, never sold for XP.
+    } else if (f.baneVariant || f.clanBane) {
+      // Clan Bane / Alternative Clan Bane (Players Guide): shown on the clan's card, never sold for XP.
       e.category = "clan";
-      e.kind = "baneVariant";
+      e.kind = f.clanBane ? "bane" : "baneVariant";
       e.purchasable = false;
+      const key = (f.clanBane ?? f.baneVariant)?.clan;
+      if (key) e.clans = [key];
     } else if (raw.type === "predatorType") {
       e.category = "predator";
     } else if (raw.type === "resonance") {

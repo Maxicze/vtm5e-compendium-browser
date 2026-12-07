@@ -94,11 +94,15 @@ export function clanKey(actor) {
   const clan = actor?.items.find((i) => i.type === "clan");
   if (!clan) return null;
   const src = clan._stats?.compendiumSource ?? clan.flags?.core?.sourceId ?? "";
-  const id = src.split(".").pop();
+  return clanKeyOf(src.split(".").pop(), clan.name) ?? "unknown";
+}
+
+/** Clan key of a clan item from its compendium id, else its name; null when unknown. */
+export function clanKeyOf(id, name) {
   if (CLAN_IDS[id]) return CLAN_IDS[id];
-  const name = norm(clan.name);
-  for (const [key, names] of Object.entries(CLAN_NAMES)) if (names.some((n) => name.includes(n))) return key;
-  return "unknown";
+  const n = norm(name);
+  for (const [key, names] of Object.entries(CLAN_NAMES)) if (names.some((x) => n.includes(x))) return key;
+  return null;
 }
 
 /** In-clan Disciplines: the character's own override (flag), else the clan's list. */

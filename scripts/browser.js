@@ -287,6 +287,7 @@ export class CompendiumBrowser extends ApplicationV2 {
   #baseMatch(e) {
     const st = this.state;
     if (!st.showEN && e.fallback) return false;
+    if (e.parentClan) return false; // Banes show on their clan's card
     const words = norm(st.search).split(/\s+/).filter(Boolean);
     if (!words.length) return true;
     return words.every((w) => e.search.includes(w) || (st.inDescriptions && this.#descText(e).includes(w)));
@@ -439,7 +440,7 @@ export class CompendiumBrowser extends ApplicationV2 {
         if (e.category === "advantage") return e.group ?? (e.folderPath.join(" / ") || L(`Kind.${e.kind}`));
         if (isSheet(e)) return e.loresheet.title;
         // Alternative Banes (Players Guide) sit after the Clans, under their own header.
-        if (e.kind === "baneVariant") return L("UI.baneVariants");
+        if (e.kind === "baneVariant" || e.kind === "bane") return L("UI.baneVariants");
         return "";
     }
   }
@@ -569,7 +570,7 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   #subline(e) {
     const sub = [];
-    if (e.kind === "baneVariant") return [L("UI.baneVariant"), ...(e.clans ?? []).map((k) => traitLabel("clan", k))].join(" · ");
+    if (e.kind === "baneVariant" || e.kind === "bane") return [L(e.kind === "bane" ? "Card.bane" : "UI.baneVariant"), ...(e.clans ?? []).map((k) => traitLabel("clan", k))].join(" · ");
     if (e.category === "discipline") {
       sub.push(traitLabel("discipline", e.discipline));
       sub.push(e.kind !== "intro" ? F("UI.levelN", { level: e.level }) : L("Filter.about"));

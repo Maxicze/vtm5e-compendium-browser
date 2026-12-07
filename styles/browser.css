@@ -266,6 +266,10 @@ button.vtmcb-open { flex: 1 1 100%; }
 .vtmcb-flag.owned { color: var(--vtmcb-green); border-color: var(--vtmcb-green); }
 .vtmcb-flag.cart { color: var(--vtmcb-amber); border-color: var(--vtmcb-amber); }
 .vtmcb-sect { margin: 0.2rem 0 -0.3rem; border: 0; border-bottom: 2px solid var(--vtmcb-red); padding-bottom: 0.2rem; font-size: 1.1em; }
+.vtmcb-bane-head { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; cursor: grab; }
+.vtmcb-bane-head > i { color: var(--vtmcb-red); }
+.vtmcb-bane-head > span:not(.vtmcb-badge) { font-weight: normal; }
+.vtmcb-bane-head .vtmcb-badge { font-size: 0.7em; font-weight: normal; }
 .vtmcb-spec { width: 100%; border-collapse: collapse; margin: 0; background: none; border: 0; }
 .vtmcb-spec tr:nth-child(odd) { background: var(--vtmcb-surface); }
 .vtmcb-spec th, .vtmcb-spec td { padding: 0.3rem 0.55rem; text-align: left; vertical-align: top; border: 0; }

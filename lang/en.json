@@ -326,6 +326,7 @@
       "added": "Added to cart: {name} ({cost} XP)",
       "spec": "Specifications",
       "desc": "Description",
+      "bane": "Bane",
       "category": "Category",
       "tags": "Tags"
     },

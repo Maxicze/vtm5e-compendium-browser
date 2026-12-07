@@ -86,8 +86,8 @@ export class ProductCard extends ApplicationV2 {
       if (e.group) meta.push(e.group);
     } else if (e.category === "loresheet" || e.category === "bloodline") {
       meta.push(L(`Cat.${e.category}`), e.loresheet?.title ?? "");
-    } else if (e.kind === "baneVariant") {
-      meta.push(L("Cat.clan"), L("UI.baneVariant"), ...(e.clans ?? []).map((k) => traitLabel("clan", k)));
+    } else if (e.kind === "baneVariant" || e.kind === "bane") {
+      meta.push(L("Cat.clan"), L(e.kind === "bane" ? "Card.bane" : "UI.baneVariant"), ...(e.clans ?? []).map((k) => traitLabel("clan", k)));
     } else meta.push(L(`Cat.${e.category}`));
     const dotsText = e.noDots ? L("UI.noDots") : e.dots ? dots(e.dots)
       : e.dotChoices ? `${dots(e.dotChoices[0])} – ${dots(e.dotChoices.at(-1))}` : e.variableDots ? "● – ●●●●●" : "";
@@ -185,6 +185,14 @@ export class ProductCard extends ApplicationV2 {
       ${specHTML}
       <h3 class="vtmcb-sect">${esc(L("Card.desc"))}</h3>
       <div class="vtmcb-desc"><i class="fas fa-spinner fa-spin"></i></div>
+      ${(e.banes ?? []).map((b, i) => `
+        <h3 class="vtmcb-sect vtmcb-bane-head" draggable="true" data-uuid="${b.uuid}" data-tooltip="${esc(L("UI.dragHint"))}">
+          <i class="fas ${b.kind === "bane" ? "fa-skull" : "fa-masks-theater"}"></i>
+          ${esc(L(b.kind === "bane" ? "Card.bane" : "UI.baneVariant"))}${b.kind === "bane" ? "" : `: <span>${esc(b.name.replace(/^[^:]*:\s*/, ""))}</span>`}
+          ${b.fallback ? `<span class="vtmcb-badge en" data-tooltip="${esc(L("UI.fallbackHint"))}">EN</span>` : ""}
+          ${b.bookLabel ? `<span class="vtmcb-badge">${esc(b.bookLabel)}${b.page ? ` ${esc(L("UI.page"))} ${b.page}` : ""}</span>` : ""}
+        </h3>
+        <div class="vtmcb-desc" data-bane="${i}"><i class="fas fa-spinner fa-spin"></i></div>`).join("")}
       <footer>
         <button type="button" data-action="openSheet"><i class="fas fa-up-right-from-square"></i> ${esc(L("UI.openSheet"))}</button>
       </footer>`;
@@ -193,6 +201,8 @@ export class ProductCard extends ApplicationV2 {
     const TextEditor = foundry.applications.ux.TextEditor.implementation;
     TextEditor.enrichHTML(e.description || `<p><em>${esc(L("UI.noDescription"))}</em></p>`, { secrets: game.user.isGM })
       .then((html) => { if (token === this.#token) div.querySelector(".vtmcb-desc").innerHTML = html; });
+    (e.banes ?? []).forEach((b, i) => TextEditor.enrichHTML(b.description || `<p><em>${esc(L("UI.noDescription"))}</em></p>`, { secrets: game.user.isGM })
+      .then((html) => { if (token === this.#token) div.querySelector(`[data-bane="${i}"]`).innerHTML = html; }));
     return div;
   }
 
@@ -208,6 +218,9 @@ export class ProductCard extends ApplicationV2 {
     });
     const head = this.element.querySelector(".vtmcb-card-head");
     head?.addEventListener("dragstart", (ev) => ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: this.uuid })));
+    for (const h of this.element.querySelectorAll(".vtmcb-bane-head")) {
+      h.addEventListener("dragstart", (ev) => ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: h.dataset.uuid })));
+    }
     const title = this.element.querySelector(".window-header .window-title");
     if (title) title.textContent = this.title;
   }
