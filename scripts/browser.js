@@ -575,6 +575,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       sub.push(e.kind !== "intro" ? F("UI.levelN", { level: e.level }) : L("Filter.about"));
     } else if (e.category === "advantage") {
       sub.push(L(`Kind.${e.kind}`));
+      if (e.discipline) sub.push(traitLabel("discipline", e.discipline));
       if (e.folderPath.length) sub.push(e.folderPath.at(-1));
     } else if (isSheet(e)) {
       sub.push(e.loresheet.whole ? L("Filter.wholeSheet") : e.loresheet.title);

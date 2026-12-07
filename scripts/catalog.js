@@ -264,6 +264,21 @@ class Catalog {
     this.#applyTags(e, f.browser);
     if (e.category === "advantage" && e.kind === "merit"
       && /^(zaplecze|backgrounds?)\b/i.test(e.group ?? e.folderPath[0] ?? "")) e.kind = "background";
+    // An intro for a sub-tradition (e.g. "Aapilu Awakening" among the Rituals) shows under the list it sits in.
+    if (e.kind === "intro" && e.discipline && !DISCIPLINE_ORDER.includes(e.discipline)) {
+      const where = norm(e.folderPath.join(" "));
+      e.subIntro = e.discipline;
+      e.discipline = /rytua|ritual/.test(where) ? "rituals" : /ceremon/.test(where) ? "ceremonies" : /alchem|formu/.test(where) ? "alchemy" : e.discipline;
+    }
+    // Ingrained Discipline Flaws (Tattered Façade): no dots, tied to one Discipline.
+    if (f.ingrainedDiscipline) {
+      e.noDots = true;
+      e.variableDots = false;
+      e.dots = null;
+      e.dotChoices = null;
+      e.discipline = f.ingrainedDiscipline;
+      e.search += " " + norm(f.ingrainedDiscipline);
+    }
     // Tagged as a Loresheet / Bloodline without the loresheet flags: the level comes from the tags.
     if (isSheet(e) && !e.loresheet) {
       const level = Number(e.level ?? e.dots) || 0;

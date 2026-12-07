@@ -155,6 +155,7 @@ export class ProductCard extends ApplicationV2 {
     }
     if (e.category === "advantage") {
       spec.push([L("Filter.kind"), L(`Kind.${e.kind}`)]);
+      if (e.discipline) spec.push([L("Filter.discipline"), traitLabel("discipline", e.discipline)]);
       if (e.group) spec.push([L("Filter.group"), e.group]);
     }
     if ((e.category === "loresheet" || e.category === "bloodline") && e.loresheet) spec.push([L(e.category === "bloodline" ? "Filter.bloodline" : "Filter.loresheet"), e.loresheet.title]);
