@@ -70,7 +70,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       if (nk.category === "advantage") app.state.kinds = new Set([nk.kind ?? "merit"]);
     }
     else if (actor) app.state.category = "traits";
-    if (discipline) app.state.discipline = discipline;
+    if (discipline) app.state.disciplines = new Set([discipline]);
     if (app.rendered) {
       app.#refreshAll();
       app.bringToFront?.();
@@ -91,9 +91,11 @@ export class CompendiumBrowser extends ApplicationV2 {
     books: new Set(),
     kinds: new Set(),
     levels: new Set(),
-    discipline: "",
-    group: "",
-    loresheet: "",
+    // Every filter can be ticked and unticked on its own (several at once), like in an online store.
+    cats: new Set(),
+    disciplines: new Set(),
+    groups: new Set(),
+    sheetIds: new Set(),
     sort: "group",
     buyableOnly: false,
     affordableOnly: false,
@@ -310,24 +312,62 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   /** Is the entry in the open category? "all" = search results over every shop / browser category. */
   #inCategory(e) {
-    return this.state.category === "all" ? ALL_ORDER.includes(navOf(e)) || isSheet(e) : e.category === this.state.category;
+    const st = this.state;
+    if (st.category !== "all") return e.category === st.category;
+    return st.cats.size ? st.cats.has(navOf(e)) : ALL_ORDER.includes(navOf(e));
+  }
+
+  /** The ticked categories as menu keys ("clan", "advantage:merit", …); empty = all of them. */
+  #selectedCats() {
+    const st = this.state;
+    if (st.category === "all") return new Set(st.cats);
+    if (st.category === "advantage") return new Set((st.kinds.size ? [...st.kinds] : ADV_KINDS).map((k) => `advantage:${k}`));
+    return new Set([st.category]);
+  }
+
+  /**
+   * Show the ticked categories. One category (or only Advantage kinds) keeps its own filters
+   * (Discipline, level, group, Loresheet); several at once show the shared ones (source, availability).
+   */
+  #applyCats(set) {
+    const st = this.state;
+    const keys = ALL_ORDER.filter((k) => set.has(k));
+    const before = st.category;
+    if (keys.length && keys.every((k) => k.startsWith("advantage:"))) {
+      st.category = "advantage";
+      st.kinds = new Set(keys.map((k) => k.slice(10)));
+      st.cats = new Set();
+    } else if (keys.length === 1) {
+      st.category = keys[0];
+      st.kinds = new Set();
+      st.cats = new Set();
+    } else {
+      st.category = "all";
+      st.kinds = new Set();
+      st.cats = new Set(keys);
+    }
+    if (isSheet({ category: st.category })) st.sheetTab = st.category;
+    if (st.category !== before) st.levels = new Set();
+    if (st.category !== "discipline") st.disciplines = new Set();
+    if (st.category !== "advantage") st.groups = new Set();
+    if (!isSheet({ category: st.category })) st.sheetIds = new Set();
   }
 
   /**
    * The search is general, like in an online store: starting a search shows results from every category,
-   * clearing it goes back to the category that was open before.
+   * clearing it goes back to what was open before (unless categories were ticked in the meantime).
    */
   #setSearch(value) {
     const st = this.state;
     const was = st.search.trim(), now = String(value ?? "").trim();
     st.search = value ?? "";
-    if (now && !was && st.category !== "all") {
-      st.prevCategory = st.category;
-      st.prevKinds = new Set(st.kinds);
-      Object.assign(st, { category: "all", levels: new Set(), kinds: new Set(), group: "", loresheet: "", discipline: "" });
-    } else if (!now && st.category === "all") {
-      st.category = st.prevCategory && st.prevCategory !== "all" ? st.prevCategory : (this.actor ? "traits" : "discipline");
-      st.kinds = st.prevKinds ?? new Set();
+    if (now && !was) {
+      st.prevView = { category: st.category, kinds: new Set(st.kinds), cats: new Set(st.cats) };
+      this.#applyCats(new Set());
+    } else if (!now && was && st.category === "all" && !st.cats.size) {
+      const p = st.prevView;
+      if (p) Object.assign(st, { category: p.category, kinds: p.kinds, cats: p.cats });
+      else st.category = this.actor ? "traits" : "discipline";
     }
   }
 
@@ -390,6 +430,15 @@ export class CompendiumBrowser extends ApplicationV2 {
     }).join("") + `</div>`;
   }
 
+  /** A list of check boxes, each ticked / unticked on its own; items are [value, label, count]. */
+  #checks(name, items, set) {
+    return `<ul class="vtmcb-checks">${items.map(([v, label, n]) => {
+      const on = set.has(v);
+      return `<li><a data-action="chip" data-chip="${name}" data-value="${esc(v)}" class="${on ? "active" : ""} ${n === 0 && !on ? "empty" : ""}">
+        <i class="far ${on ? "fa-square-check" : "fa-square"}"></i> ${esc(label)}<span class="n">${n}</span></a></li>`;
+    }).join("")}</ul>`;
+  }
+
   #fgroup(title, body) {
     return `<section class="vtmcb-fgroup"><h4>${esc(title)}</h4>${body}</section>`;
   }
@@ -399,15 +448,12 @@ export class CompendiumBrowser extends ApplicationV2 {
     const inCat = this.entries.filter((e) => this.#inCategory(e) && this.#baseMatch(e)
       && (st.category !== "advantage" || !st.kinds.size || st.kinds.has(e.kind)));
     let html = `<div class="vtmcb-filters"><h3><i class="fas fa-sliders"></i> ${esc(L("Filter.title"))}</h3>`;
-    // While searching: the categories the results come from, to narrow them down (like a store's search page).
-    if (st.search.trim()) {
+    // Categories: each one ticked or unticked on its own (e.g. Merits and Flaws together); none ticked = all.
+    {
       const n = {};
       for (const e of this.entries) if (ALL_ORDER.includes(navOf(e)) && this.#baseMatch(e)) n[navOf(e)] = (n[navOf(e)] ?? 0) + 1;
-      const total = Object.values(n).reduce((s, x) => s + x, 0);
-      const isOn = (c) => { const { category, kind } = navKey(c); return st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind))); };
-      html += this.#fgroup(L("Filter.category"), `<ul class="vtmcb-radio">
-        <li><a data-action="category" data-category="all" class="${st.category === "all" ? "active" : ""}">${esc(L("Filter.all"))}<span class="n">${total}</span></a></li>
-        ${ALL_ORDER.filter((c) => n[c]).map((c) => `<li><a data-action="category" data-category="${c}" class="${isOn(c) ? "active" : ""}">${esc(catLabel(c))}<span class="n">${n[c]}</span></a></li>`).join("")}</ul>`);
+      const sel = st.category === "all" ? st.cats : this.#selectedCats();
+      html += this.#fgroup(L("Filter.category"), this.#checks("cat", ALL_ORDER.map((c) => [c, catLabel(c), n[c] ?? 0]), sel));
     }
     if (this.actor && (SHOP_CATEGORIES.has(st.category) || st.category === "all")) {
       html += `<div class="vtmcb-switches">
@@ -419,32 +465,31 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (st.category === "discipline") {
       const present = new Set(inCat.map((e) => e.discipline));
       const discs = DISCIPLINE_ORDER.filter((d) => present.has(d)).concat([...present].filter((d) => d && !DISCIPLINE_ORDER.includes(d)));
-      html += this.#fgroup(L("Filter.discipline"), `<ul class="vtmcb-radio">
-        <li><a data-action="chip" data-chip="discipline" data-value="" class="${!st.discipline ? "active" : ""}">${esc(L("Filter.all"))}<span class="n">${inCat.length}</span></a></li>
-        ${discs.map((d) => `<li><a data-action="chip" data-chip="discipline" data-value="${d}" class="${st.discipline === d ? "active" : ""}">${esc(traitLabel("discipline", d))}<span class="n">${inCat.filter((e) => e.discipline === d).length}</span></a></li>`).join("")}</ul>`);
-      const pool = st.discipline ? inCat.filter((e) => e.discipline === st.discipline) : inCat;
+      html += this.#fgroup(L("Filter.discipline"), this.#checks("disciplines",
+        discs.map((d) => [d, traitLabel("discipline", d), inCat.filter((e) => e.discipline === d).length]), st.disciplines));
+      const pool = st.disciplines.size ? inCat.filter((e) => st.disciplines.has(e.discipline)) : inCat;
       html += this.#fgroup(L("Filter.level"), this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.about") : String(v)), st.levels,
         (v) => pool.filter((e) => (e.level ?? 0) === v).length));
     }
     if (st.category === "advantage") {
-      const groups = [...new Set(inCat.filter((e) => !st.kinds.size || st.kinds.has(e.kind)).map((e) => this.#topGroup(e)).filter(Boolean))]
+      const groups = [...new Set(inCat.map((e) => this.#topGroup(e)).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, game.i18n.lang));
-      html += this.#fgroup(L("Filter.group"), `<select name="group"><option value="">${esc(L("Filter.all"))}</option>
-        ${groups.map((g) => `<option value="${esc(g)}" ${st.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>`);
+      html += this.#fgroup(L("Filter.group"), this.#checks("groups",
+        groups.map((g) => [g, g, inCat.filter((e) => this.#topGroup(e) === g).length]), st.groups));
       html += this.#fgroup(L("Filter.dots"), this.#chips("levels", [1, 2, 3, 4, 5], (v) => dots(v), st.levels));
     }
     if (isSheet({ category: st.category })) {
       const sheets = [...new Map(inCat.map((e) => [e.loresheet.id, e.loresheet.title])).entries()]
         .sort((a, b) => a[1].localeCompare(b[1], game.i18n.lang));
-      html += this.#fgroup(L(st.category === "bloodline" ? "Filter.bloodline" : "Filter.loresheet"), `<select name="loresheet"><option value="">${esc(L("Filter.all"))}</option>
-        ${sheets.map(([id, t]) => `<option value="${esc(id)}" ${st.loresheet === id ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`);
+      html += this.#fgroup(L(st.category === "bloodline" ? "Filter.bloodline" : "Filter.loresheet"), this.#checks("sheetIds",
+        sheets.map(([id, t]) => [id, t, inCat.filter((e) => e.loresheet.id === id && !e.loresheet.whole).length]), st.sheetIds));
       html += this.#fgroup(L("Filter.level"), this.#chips("levels", [0, 1, 2, 3, 4, 5], (v) => (v === 0 ? L("Filter.wholeSheet") : dots(v)), st.levels));
     }
 
     const books = [...new Map(inCat.map((e) => [e.book ?? e.bookLabel, e.bookLabel || e.book])).entries()].filter(([k]) => k);
     if (books.length > 1) {
-      html += this.#fgroup(L("Filter.book"), `<ul class="vtmcb-checks">${books.map(([k, label]) =>
-        `<li><a data-action="chip" data-chip="books" data-value="${esc(k)}" class="${st.books.has(k) ? "active" : ""}"><i class="far ${st.books.has(k) ? "fa-square-check" : "fa-square"}"></i> ${esc(label)}<span class="n">${inCat.filter((e) => (e.book ?? e.bookLabel) === k).length}</span></a></li>`).join("")}</ul>`);
+      html += this.#fgroup(L("Filter.book"), this.#checks("books",
+        books.map(([k, label]) => [k, label, inCat.filter((e) => (e.book ?? e.bookLabel) === k).length]), st.books));
     }
     if (this.state.lang === "pl" && inCat.some((e) => e.fallback)) {
       html += `<label class="vtmcb-check vtmcb-switch" data-tooltip="${esc(L("Filter.showENHint"))}"><input type="checkbox" name="showEN" ${st.showEN ? "checked" : ""}> ${esc(L("Filter.showEN"))}</label>`;
@@ -459,17 +504,22 @@ export class CompendiumBrowser extends ApplicationV2 {
     const st = this.state;
     const active = [];
     if (st.search) active.push(["search", "", `„${st.search}”`]);
-    if (st.discipline) active.push(["discipline", "", traitLabel("discipline", st.discipline)]);
+    const sel = [...this.#selectedCats()];
+    const multi = st.category === "all" ? sel.length > 0 : sel.length > 1 && st.kinds.size > 0;
+    if (multi) for (const c of sel) active.push(["cat", c, catLabel(c)]);
+    for (const v of st.disciplines) active.push(["disciplines", v, traitLabel("discipline", v)]);
     for (const v of st.levels) active.push(["levels", v, st.category === "advantage" ? dots(+v) : v === "0" ? L("Filter.about") : `${L("Filter.level")} ${v}`]);
     if (st.category !== "advantage") for (const v of st.kinds) active.push(["kinds", v, L(`Kind.${v}`)]);
-    if (st.group) active.push(["group", "", st.group]);
-    if (st.loresheet) active.push(["loresheet", "", this.entries.find((e) => e.loresheet?.id === st.loresheet)?.loresheet.title ?? st.loresheet]);
+    for (const v of st.groups) active.push(["groups", v, v]);
+    for (const v of st.sheetIds) active.push(["sheetIds", v, this.entries.find((e) => e.loresheet?.id === v)?.loresheet.title ?? v]);
     for (const v of st.books) active.push(["books", v, this.entries.find((e) => (e.book ?? e.bookLabel) === v)?.bookLabel || v]);
     if (st.buyableOnly && this.actor) active.push(["buyableOnly", "", L("Filter.buyable")]);
     if (st.affordableOnly && this.actor) active.push(["affordableOnly", "", L("Filter.affordable")]);
     const list = st.category !== "traits" && st.category !== "handbooks";
     return `<div class="vtmcb-toolbar">
-      <h2>${esc(st.category === "all" ? L("Cat.all") : st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : isSheet({ category: st.category }) ? L("Cat.sheets") : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
+      <h2>${esc(multi && sel.length <= 3 ? sel.map(catLabel).join(" + ")
+        : st.category === "all" ? (sel.length ? L("Cat.several") : st.search.trim() ? L("Cat.all") : L("Cat.everything"))
+        : st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : isSheet({ category: st.category }) ? L("Cat.sheets") : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
       ${isSheet({ category: st.category }) ? this.#sheetTabsHTML() : ""}
       ${list ? `<div class="tools">
         <label>${esc(L("Filter.sort"))} <select name="sort">${["group", "name", "level", "book"].map((s) =>
@@ -524,16 +574,16 @@ export class CompendiumBrowser extends ApplicationV2 {
     let list = this.entries.filter((e) => this.#inCategory(e) && this.#baseMatch(e));
     if (st.books.size) list = list.filter((e) => st.books.has(e.book ?? e.bookLabel));
     if (st.category === "discipline") {
-      if (st.discipline) list = list.filter((e) => e.discipline === st.discipline);
+      if (st.disciplines.size) list = list.filter((e) => st.disciplines.has(e.discipline));
       if (st.levels.size) list = list.filter((e) => st.levels.has(String(e.level ?? 0)));
     }
     if (st.category === "advantage") {
       if (st.kinds.size) list = list.filter((e) => st.kinds.has(e.kind));
-      if (st.group) list = list.filter((e) => this.#topGroup(e) === st.group);
+      if (st.groups.size) list = list.filter((e) => st.groups.has(this.#topGroup(e)));
       if (st.levels.size) list = list.filter((e) => (e.noDots ? [] : e.dotChoices ?? (e.dots ? [e.dots] : [1, 2, 3, 4, 5])).some((d) => st.levels.has(String(d))));
     }
     if (isSheet({ category: st.category })) {
-      if (st.loresheet) list = list.filter((e) => e.loresheet.id === st.loresheet);
+      if (st.sheetIds.size) list = list.filter((e) => st.sheetIds.has(e.loresheet.id));
       if (st.levels.size) list = list.filter((e) => st.levels.has(String(e.loresheet.level)));
     }
     if (this.actor && (st.buyableOnly || st.affordableOnly) && (SHOP_CATEGORIES.has(st.category) || st.category === "all")) {
@@ -966,9 +1016,6 @@ export class CompendiumBrowser extends ApplicationV2 {
       case "showEN": st.showEN = el.checked; this.#refreshNav(); this.#refreshList(); break;
       case "buyableOnly": st.buyableOnly = el.checked; this.#refreshList(); break;
       case "affordableOnly": st.affordableOnly = el.checked; this.#refreshList(); break;
-      case "discipline": st.discipline = el.value; this.#refreshList(); break;
-      case "group": st.group = el.value; this.#refreshList(); break;
-      case "loresheet": st.loresheet = el.value; this.#refreshList(); break;
       case "sort": st.sort = el.value; this.#refreshList(); break;
       case "actor": {
         this.actor = game.actors.get(el.value) ?? null;
@@ -999,12 +1046,13 @@ export class CompendiumBrowser extends ApplicationV2 {
     }
     if (isSheet({ category })) st.sheetTab = category;
     this.#toggleCatMenu(false);
-    if (st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)))) return;
-    // Picking a category from the menu while searching narrows the search; "all" needs a search.
-    if (category === "all" && !st.search.trim()) return;
-    if (category !== "all" && st.search.trim()) st.prevCategory = category;
-    st.category = category;
-    st.levels = new Set(); st.kinds = new Set(kind ? [kind] : []); st.group = ""; st.books = new Set();
+    if (st.category === category && st.category !== "all" && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)))) return;
+    // The menu opens one category (or the Traits / Handbooks pages); "all" = every category of the search results.
+    if (category === "traits" || category === "handbooks") {
+      st.category = category;
+      st.kinds = new Set(); st.cats = new Set();
+    } else this.#applyCats(new Set(category === "all" ? [] : [kind ? `advantage:${kind}` : category]));
+    st.books = new Set();
     this.#refreshNav();
     this.#refreshList();
   }
@@ -1020,7 +1068,12 @@ export class CompendiumBrowser extends ApplicationV2 {
   static #onChip(event, target) {
     const key = target.dataset.chip;
     const v = target.dataset.value;
-    if (typeof this.state[key] === "string") this.state[key] = this.state[key] === v ? "" : v;
+    if (key === "cat") {
+      const sel = this.state.category === "all" ? new Set(this.state.cats) : this.#selectedCats();
+      if (sel.has(v)) sel.delete(v); else sel.add(v);
+      this.#applyCats(sel);
+    }
+    else if (typeof this.state[key] === "string") this.state[key] = this.state[key] === v ? "" : v;
     else {
       const set = this.state[key];
       if (set.has(v)) set.delete(v); else set.add(v);
@@ -1060,6 +1113,11 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (key === "search") {
       this.#setSearch("");
       this.#root.querySelector("[name=search]").value = "";
+    }
+    else if (key === "cat") {
+      const sel = this.#selectedCats();
+      sel.delete(value);
+      this.#applyCats(sel);
     }
     else if (st[key] instanceof Set) st[key].delete(value);
     else if (typeof st[key] === "boolean") st[key] = false;
@@ -1206,7 +1264,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     this.#setSearch("");
     const kinds = this.state.category === "advantage" ? new Set(this.state.kinds) : new Set();
     Object.assign(this.state, { search: "", inDescriptions: false, books: new Set(), kinds, levels: new Set(),
-      discipline: "", group: "", loresheet: "", sort: "group", buyableOnly: false, affordableOnly: false, showEN: true });
+      disciplines: new Set(), groups: new Set(), sheetIds: new Set(), sort: "group", buyableOnly: false, affordableOnly: false, showEN: true });
     this.#refreshAll();
   }
 

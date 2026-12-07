@@ -64,6 +64,8 @@
     },
     "Cat": {
       "all": "Search results",
+      "several": "Selected categories",
+      "everything": "All categories",
       "traits": "Traits (shop)",
       "clan": "Clans",
       "discipline": "Disciplines & Rituals",

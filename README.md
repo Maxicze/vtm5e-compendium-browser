@@ -7,7 +7,7 @@ oraz sklep, w którym wydaje się punkty doświadczenia według zasad z podręcz
 
 - **Otwieranie:** przycisk **Przeglądarka kompendium** na górze zakładki Przedmioty (Items).
 - Kategorie w rozwijanym menu **Kategorie** obok wyszukiwarki (jak w sklepie internetowym): Klany, Dyscypliny i rytuały, Typy Drapieżnictwa, Moc Krwi, **Zalety**, **Zaplecze**, **Wady**, Karty Fabuły (Powiązania Fabularne i Linie Krwi), Podręczniki.
-- Filtry: Dyscyplina (np. tylko Animalizm), poziom 1–5 i opis Dyscypliny,
+- Filtry po lewej: każdy zaznacza się i odznacza osobno, więc można łączyć kilka naraz, np. **Zalety i Wady** albo Animalizm i Nadwrażliwość. Są to: kategorie, Dyscyplina, poziom 1–5 i opis Dyscypliny,
   grupa (folder), liczba kropek, konkretne Powiązanie Fabularne lub Linia Krwi i ich poziom, **źródło (książka)**.
 - Sortowanie (u góry po prawej): grupami, A–Z, po poziomie/kropkach, po źródle i stronie. Wyszukiwanie jest ogólne: szuka we wszystkich kategoriach naraz (po polsku i angielsku, opcjonalnie w opisach), a w filtrach po lewej można zawęzić wyniki do jednej kategorii.
 - **PL / EN** w nagłówku. W widoku polskim wpisy bez polskiego tłumaczenia (np. Gehenna War) są pokazywane po angielsku,

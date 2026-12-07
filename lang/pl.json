@@ -64,6 +64,8 @@
     },
     "Cat": {
       "all": "Wyniki wyszukiwania",
+      "several": "Wybrane kategorie",
+      "everything": "Wszystkie kategorie",
       "traits": "Cechy (sklep)",
       "clan": "Klany",
       "discipline": "Dyscypliny i rytuały",
