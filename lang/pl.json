@@ -5,6 +5,7 @@
       "shop": "Sklep PD: {name}"
     },
     "UI": {
+      "categories": "Kategorie",
       "search": "Szukaj (po polsku lub angielsku)…",
       "inDescriptions": "w opisach",
       "inDescriptionsHint": "Szukaj też w treści opisów",
@@ -62,6 +63,7 @@
       "setClanDisc": "Ustaw Dyscypliny klanowe"
     },
     "Cat": {
+      "all": "Wyniki wyszukiwania",
       "traits": "Cechy (sklep)",
       "clan": "Klany",
       "discipline": "Dyscypliny i rytuały",
@@ -74,6 +76,7 @@
       "sheets": "Karty Fabuły"
     },
     "Filter": {
+      "category": "Kategoria",
       "discipline": "Dyscyplina",
       "all": "Wszystkie",
       "level": "Poziom",

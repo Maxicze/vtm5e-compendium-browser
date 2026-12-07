@@ -5,6 +5,7 @@
       "shop": "XP Shop: {name}"
     },
     "UI": {
+      "categories": "Categories",
       "search": "Search…",
       "inDescriptions": "in descriptions",
       "inDescriptionsHint": "Also search description text",
@@ -62,6 +63,7 @@
       "setClanDisc": "Set in-clan Disciplines"
     },
     "Cat": {
+      "all": "Search results",
       "traits": "Traits (shop)",
       "clan": "Clans",
       "discipline": "Disciplines & Rituals",
@@ -74,6 +76,7 @@
       "sheets": "Loresheets"
     },
     "Filter": {
+      "category": "Category",
       "discipline": "Discipline",
       "all": "All",
       "level": "Level",

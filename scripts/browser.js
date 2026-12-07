@@ -15,6 +15,11 @@ const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const SHOP_CATEGORIES = new Set(["discipline", "advantage", "loresheet", "bloodline"]);
 /** The Advantages category is shown as three tabs: Merits, Backgrounds and Flaws ("advantage:merit" …). */
 const ADV_KINDS = ["merit", "background", "flaw"];
+/** Order of the categories in the search results over everything ("all"). */
+const ALL_ORDER = ["clan", "discipline", "predator", "bloodPotency", "advantage:merit", "advantage:background", "advantage:flaw", "loresheet", "bloodline"];
+const navOf = (e) => (e.category === "advantage" ? `advantage:${e.kind}` : e.category);
+const catRank = (e) => { const i = ALL_ORDER.indexOf(navOf(e)); return i < 0 ? 99 : i; };
+const catLabel = (c) => { const { kind } = navKey(c); return kind ? L(`Kind.${kind}`) : L(`Cat.${c}`); };
 const navKey = (c) => (c.startsWith("advantage:") ? { category: "advantage", kind: c.slice(10) } : { category: c, kind: null });
 const dots = (n) => "●".repeat(Math.max(0, n || 0));
 const ring = (have, planned, max = 5) => {
@@ -50,7 +55,8 @@ export class CompendiumBrowser extends ApplicationV2 {
       setView: CompendiumBrowser.#onSetView,
       toggleCart: CompendiumBrowser.#onToggleCart,
       dropFilter: CompendiumBrowser.#onDropFilter,
-      toggleSheet: CompendiumBrowser.#onToggleSheet
+      toggleSheet: CompendiumBrowser.#onToggleSheet,
+      toggleCatMenu: CompendiumBrowser.#onToggleCatMenu
     }
   };
 
@@ -117,6 +123,11 @@ export class CompendiumBrowser extends ApplicationV2 {
       root.className = "vtmcb-root";
       root.innerHTML = `
         <header class="vtmcb-top">
+          <div class="vtmcb-catmenu-wrap">
+            <button type="button" class="vtmcb-catmenu-btn" data-action="toggleCatMenu"><i class="fas fa-bars"></i>
+              <span>${esc(L("UI.categories"))}</span><i class="fas fa-chevron-down caret"></i></button>
+            <nav class="vtmcb-catmenu" hidden></nav>
+          </div>
           <div class="vtmcb-searchbox">
             <input type="search" name="search" placeholder="${esc(L("UI.search"))}" autocomplete="off">
             <label class="vtmcb-check" data-tooltip="${esc(L("UI.inDescriptionsHint"))}"><input type="checkbox" name="inDescriptions"> ${esc(L("UI.inDescriptions"))}</label>
@@ -127,7 +138,6 @@ export class CompendiumBrowser extends ApplicationV2 {
           <div class="vtmcb-xp"></div>
           <button type="button" class="vtmcb-cartbtn" data-action="toggleCart" data-tooltip="${esc(L("Cart.toggle"))}"></button>
         </header>
-        <nav class="vtmcb-catbar"></nav>
         <div class="vtmcb-banner"></div>
         <div class="vtmcb-body">
           <aside class="vtmcb-nav"></aside>
@@ -153,9 +163,14 @@ export class CompendiumBrowser extends ApplicationV2 {
       const el = ev.target;
       if (el.name === "search") {
         clearTimeout(timer);
-        timer = setTimeout(() => { this.state.search = el.value; this.#refreshNav(); this.#refreshList(); }, 150);
+        timer = setTimeout(() => { this.#setSearch(el.value); this.#refreshNav(); this.#refreshList(); }, 150);
       }
     });
+    // The category menu closes on a click elsewhere or Escape.
+    root.addEventListener("pointerdown", (ev) => {
+      if (!ev.target.closest(".vtmcb-catmenu-wrap")) this.#toggleCatMenu(false);
+    });
+    root.addEventListener("keydown", (ev) => { if (ev.key === "Escape") this.#toggleCatMenu(false); });
     root.addEventListener("change", (ev) => this.#onChange(ev));
     root.addEventListener("dragstart", (ev) => {
       const row = ev.target.closest?.("[data-uuid][draggable]");
@@ -293,6 +308,41 @@ export class CompendiumBrowser extends ApplicationV2 {
     return words.every((w) => e.search.includes(w) || (st.inDescriptions && this.#descText(e).includes(w)));
   }
 
+  /** Is the entry in the open category? "all" = search results over every shop / browser category. */
+  #inCategory(e) {
+    return this.state.category === "all" ? ALL_ORDER.includes(navOf(e)) || isSheet(e) : e.category === this.state.category;
+  }
+
+  /**
+   * The search is general, like in an online store: starting a search shows results from every category,
+   * clearing it goes back to the category that was open before.
+   */
+  #setSearch(value) {
+    const st = this.state;
+    const was = st.search.trim(), now = String(value ?? "").trim();
+    st.search = value ?? "";
+    if (now && !was && st.category !== "all") {
+      st.prevCategory = st.category;
+      st.prevKinds = new Set(st.kinds);
+      Object.assign(st, { category: "all", levels: new Set(), kinds: new Set(), group: "", loresheet: "", discipline: "" });
+    } else if (!now && st.category === "all") {
+      st.category = st.prevCategory && st.prevCategory !== "all" ? st.prevCategory : (this.actor ? "traits" : "discipline");
+      st.kinds = st.prevKinds ?? new Set();
+    }
+  }
+
+  #toggleCatMenu(open) {
+    const menu = this.#root?.querySelector(".vtmcb-catmenu");
+    if (!menu) return;
+    const show = open ?? menu.hidden;
+    menu.hidden = !show;
+    this.#root.querySelector(".vtmcb-catmenu-btn")?.classList.toggle("active", show);
+  }
+
+  static #onToggleCatMenu() {
+    this.#toggleCatMenu();
+  }
+
   #descText(e) {
     if (!this.#descCache.has(e.uuid)) this.#descCache.set(e.uuid, norm(e.description.replace(/<[^>]+>/g, " ")));
     return this.#descCache.get(e.uuid);
@@ -312,14 +362,21 @@ export class CompendiumBrowser extends ApplicationV2 {
     counts.handbooks = this.#books().length;
     counts.sheets = (counts.loresheet ?? 0) + (counts.bloodline ?? 0);
     const isActive = (c) => {
-      if (c === "sheets") return isSheet({ category: st.category });
+      if (c === "sheets") return false; // its two sub-entries show which one is open
+      if (c === "all") return st.category === "all";
       const { category, kind } = navKey(c);
       return st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)));
     };
-    const label = (c) => { const { kind } = navKey(c); return kind ? L(`Kind.${kind}`) : L(`Cat.${c}`); };
-    this.#root.querySelector(".vtmcb-catbar").innerHTML = this.#categories().map((c) => `
-      <a data-action="category" data-category="${c}" class="${isActive(c) ? "active" : ""} ${c === "traits" ? "traits" : ""}">
-        <i class="fas ${icons[c]}"></i><span>${esc(label(c))}</span>${c === "traits" ? "" : `<span class="count">${counts[c] ?? 0}</span>`}</a>`).join("");
+    const link = (c, icon, cls = "") => `
+      <a data-action="category" data-category="${c}" class="${isActive(c) ? "active" : ""} ${cls}">
+        <i class="fas ${icon}"></i><span>${esc(c === "all" ? L("Cat.all") : catLabel(c))}</span>${c === "traits" ? "" : `<span class="count">${counts[c] ?? 0}</span>`}</a>`;
+    counts.all = Object.entries(counts).filter(([k]) => ALL_ORDER.includes(k)).reduce((s, [, n]) => s + n, 0);
+    let menu = st.search.trim() ? link("all", "fa-magnifying-glass") : "";
+    for (const c of this.#categories()) {
+      menu += link(c, icons[c], c === "traits" ? "traits" : "");
+      if (c === "sheets") menu += link("loresheet", "fa-scroll", "sub") + link("bloodline", "fa-dna", "sub");
+    }
+    this.#root.querySelector(".vtmcb-catmenu").innerHTML = menu;
 
     const noFilters = st.category === "traits" || st.category === "handbooks";
     this.#root.classList.toggle("vtmcb-nofilters", noFilters);
@@ -339,11 +396,20 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   #filtersHTML() {
     const st = this.state;
-    const inCat = this.entries.filter((e) => e.category === st.category && this.#baseMatch(e)
+    const inCat = this.entries.filter((e) => this.#inCategory(e) && this.#baseMatch(e)
       && (st.category !== "advantage" || !st.kinds.size || st.kinds.has(e.kind)));
-    const count =(fn) => (v) => inCat.filter((e) => fn(e, v)).length;
     let html = `<div class="vtmcb-filters"><h3><i class="fas fa-sliders"></i> ${esc(L("Filter.title"))}</h3>`;
-    if (this.actor && SHOP_CATEGORIES.has(st.category)) {
+    // While searching: the categories the results come from, to narrow them down (like a store's search page).
+    if (st.search.trim()) {
+      const n = {};
+      for (const e of this.entries) if (ALL_ORDER.includes(navOf(e)) && this.#baseMatch(e)) n[navOf(e)] = (n[navOf(e)] ?? 0) + 1;
+      const total = Object.values(n).reduce((s, x) => s + x, 0);
+      const isOn = (c) => { const { category, kind } = navKey(c); return st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind))); };
+      html += this.#fgroup(L("Filter.category"), `<ul class="vtmcb-radio">
+        <li><a data-action="category" data-category="all" class="${st.category === "all" ? "active" : ""}">${esc(L("Filter.all"))}<span class="n">${total}</span></a></li>
+        ${ALL_ORDER.filter((c) => n[c]).map((c) => `<li><a data-action="category" data-category="${c}" class="${isOn(c) ? "active" : ""}">${esc(catLabel(c))}<span class="n">${n[c]}</span></a></li>`).join("")}</ul>`);
+    }
+    if (this.actor && (SHOP_CATEGORIES.has(st.category) || st.category === "all")) {
       html += `<div class="vtmcb-switches">
         <label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="buyableOnly" ${st.buyableOnly ? "checked" : ""}> ${esc(L("Filter.buyable"))}</label>
         <label class="vtmcb-check vtmcb-switch"><input type="checkbox" name="affordableOnly" ${st.affordableOnly ? "checked" : ""}> ${esc(L("Filter.affordable"))}</label>
@@ -403,7 +469,7 @@ export class CompendiumBrowser extends ApplicationV2 {
     if (st.affordableOnly && this.actor) active.push(["affordableOnly", "", L("Filter.affordable")]);
     const list = st.category !== "traits" && st.category !== "handbooks";
     return `<div class="vtmcb-toolbar">
-      <h2>${esc(st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : isSheet({ category: st.category }) ? L("Cat.sheets") : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
+      <h2>${esc(st.category === "all" ? L("Cat.all") : st.category === "advantage" && st.kinds.size === 1 ? L(`Kind.${[...st.kinds][0]}`) : isSheet({ category: st.category }) ? L("Cat.sheets") : L(`Cat.${st.category}`))}${list ? ` <small>${esc(F("UI.results", { n }))}</small>` : ""}</h2>
       ${isSheet({ category: st.category }) ? this.#sheetTabsHTML() : ""}
       ${list ? `<div class="tools">
         <label>${esc(L("Filter.sort"))} <select name="sort">${["group", "name", "level", "book"].map((s) =>
@@ -426,6 +492,14 @@ export class CompendiumBrowser extends ApplicationV2 {
   }
 
   #groupLabel(e) {
+    if (this.state.category === "all" && this.state.sort === "group") {
+      const inner = this.#innerGroupLabel(e);
+      return [catLabel(navOf(e)), isSheet(e) ? "" : inner].filter(Boolean).join(" › ");
+    }
+    return this.#innerGroupLabel(e);
+  }
+
+  #innerGroupLabel(e) {
     switch (this.state.sort) {
       case "name": return "";
       case "book": return e.bookLabel || L("UI.noBook");
@@ -447,7 +521,7 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   #visible() {
     const st = this.state;
-    let list = this.entries.filter((e) => e.category === st.category && this.#baseMatch(e));
+    let list = this.entries.filter((e) => this.#inCategory(e) && this.#baseMatch(e));
     if (st.books.size) list = list.filter((e) => st.books.has(e.book ?? e.bookLabel));
     if (st.category === "discipline") {
       if (st.discipline) list = list.filter((e) => e.discipline === st.discipline);
@@ -462,7 +536,7 @@ export class CompendiumBrowser extends ApplicationV2 {
       if (st.loresheet) list = list.filter((e) => e.loresheet.id === st.loresheet);
       if (st.levels.size) list = list.filter((e) => st.levels.has(String(e.loresheet.level)));
     }
-    if (this.actor && (st.buyableOnly || st.affordableOnly) && SHOP_CATEGORIES.has(st.category)) {
+    if (this.actor && (st.buyableOnly || st.affordableOnly) && (SHOP_CATEGORIES.has(st.category) || st.category === "all")) {
       // "Available": the character may buy it at all; "affordable": also within the XP left after the cart.
       const left = st.affordableOnly ? evaluate(this.actor, getCart(this.actor), this.lookup).after : Infinity;
       list = list.filter((e) => { const o = this.offer(e); return o?.ok && o.cost <= left; });
@@ -482,7 +556,10 @@ export class CompendiumBrowser extends ApplicationV2 {
         return this.#groupLabel(a).localeCompare(this.#groupLabel(b), game.i18n.lang) || (a.dots ?? 0) - (b.dots ?? 0) || byName(a, b);
       }
     };
-    return list.sort(sorters[st.sort] ?? sorters.group);
+    const sorter = sorters[st.sort] ?? sorters.group;
+    // Results over everything: by category first (Clans, Disciplines, … Bloodlines), when grouped.
+    if (st.category === "all" && st.sort === "group") return list.sort((a, b) => catRank(a) - catRank(b) || sorter(a, b));
+    return list.sort(sorter);
   }
 
   #refreshList() {
@@ -921,7 +998,11 @@ export class CompendiumBrowser extends ApplicationV2 {
       category = st.sheetTab ?? "loresheet";
     }
     if (isSheet({ category })) st.sheetTab = category;
+    this.#toggleCatMenu(false);
     if (st.category === category && (!kind || (st.kinds.size === 1 && st.kinds.has(kind)))) return;
+    // Picking a category from the menu while searching narrows the search; "all" needs a search.
+    if (category === "all" && !st.search.trim()) return;
+    if (category !== "all" && st.search.trim()) st.prevCategory = category;
     st.category = category;
     st.levels = new Set(); st.kinds = new Set(kind ? [kind] : []); st.group = ""; st.books = new Set();
     this.#refreshNav();
@@ -976,10 +1057,13 @@ export class CompendiumBrowser extends ApplicationV2 {
   static #onDropFilter(event, target) {
     const { key, value } = target.dataset;
     const st = this.state;
-    if (st[key] instanceof Set) st[key].delete(value);
+    if (key === "search") {
+      this.#setSearch("");
+      this.#root.querySelector("[name=search]").value = "";
+    }
+    else if (st[key] instanceof Set) st[key].delete(value);
     else if (typeof st[key] === "boolean") st[key] = false;
     else st[key] = "";
-    if (key === "search") this.#root.querySelector("[name=search]").value = "";
     this.#refreshNav();
     this.#refreshList();
   }
@@ -1119,6 +1203,7 @@ export class CompendiumBrowser extends ApplicationV2 {
 
   static #onResetFilters() {
     // On the Advantages tabs the kind is the tab itself: keep it.
+    this.#setSearch("");
     const kinds = this.state.category === "advantage" ? new Set(this.state.kinds) : new Set();
     Object.assign(this.state, { search: "", inDescriptions: false, books: new Set(), kinds, levels: new Set(),
       discipline: "", group: "", loresheet: "", sort: "group", buyableOnly: false, affordableOnly: false, showEN: true });
