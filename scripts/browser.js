@@ -221,6 +221,10 @@ export class CompendiumBrowser extends ApplicationV2 {
       this.entries = [...entries];
       this.entries.lang = this.state.lang;
       this.byUuid = new Map(this.entries.map((e) => [e.uuid, e]));
+      // Entries by rule id (a required power is named by its rule id), own language first.
+      this.byRule = new Map();
+      for (const e of this.entries) for (const k of e.keys ?? []) if (k.startsWith("rule:") && !this.byRule.has(k.slice(5))) this.byRule.set(k.slice(5), e);
+      this.lookup.byRule = (rule) => this.byRule.get(rule) ?? null;
     }
   }
 

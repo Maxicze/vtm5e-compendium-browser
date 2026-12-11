@@ -4,7 +4,7 @@
  * Clicking another entry reuses the same window.
  */
 import { ZASOBY } from "./rules.js";
-import { getCart, evaluate, requirementWarning } from "./cart.js";
+import { getCart, evaluate, requirementWarning, powerReqText } from "./cart.js";
 import { L, F, esc, traitLabel } from "./i18n.js";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -100,7 +100,13 @@ export class ProductCard extends ApplicationV2 {
     }
     if (e.amalgam) needs.push(F("UI.amalgam", { discipline: traitLabel("discipline", e.amalgam.discipline), level: e.amalgam.level }));
     if (e.clans?.length) needs.push(F("Warn.clans", { clans: e.clans.map((k) => traitLabel("clan", k)).join(", ") }));
-    for (const r of e.requires ?? []) needs.push(`${r.trait === "bloodPotency" ? L("Trait.bloodPotency") : traitLabel(r.trait, r.key)} ${r.level}`);
+    for (const r of e.requires ?? []) {
+      if (r.trait === "power") {
+        // Shown under its name in the open language when the compendium has it.
+        const nameOf = (p) => (p.ruleId && this.browser.entries.find((x) => x.keys?.includes(`rule:${p.ruleId}`))?.name) || p.name || p.ruleId;
+        needs.push(F("UI.prereqPower", { name: powerReqText(r, nameOf) }));
+      } else needs.push(`${r.trait === "bloodPotency" ? L("Trait.bloodPotency") : traitLabel(r.trait, r.key)} ${r.level}`);
+    }
 
     // Price for the chosen character
     let price;

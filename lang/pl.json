@@ -5,6 +5,7 @@
       "shop": "Sklep PD: {name}"
     },
     "UI": {
+      "or": "lub",
       "categories": "Kategorie",
       "search": "Szukaj (po polsku lub angielsku)…",
       "inDescriptions": "w opisach",
@@ -21,6 +22,7 @@
       "shown": "Wpisów: {n}",
       "levelN": "poziom {level}",
       "amalgam": "Amalgamat: {discipline} {level}",
+      "prereqPower": "Moc: {name}",
       "page": "s.",
       "fallbackHint": "Brak polskiego tłumaczenia, pokazano wersję angielską",
       "owned": "Postać już to ma",
@@ -129,6 +131,7 @@
       "missingEntry": "Nie znaleziono wpisu w kompendium.",
       "ownedPower": "Postać już ma tę moc.",
       "amalgam": "Wymaga Amalgamatu: {discipline} {level}.",
+      "prereqPower": "Wymaga mocy: {name}.",
       "powerLevel": "Moc z poziomu {level} wymaga tylu kropek Dyscypliny.",
       "max5": "Maksimum to 5 kropek.",
       "thinDiscipline": "Wampir Słabej Krwi może rozwijać tylko Alchemię Słabej Krwi i Dyscypliny, które już ma (np. z Zalety Bliskość Dyscypliny).",

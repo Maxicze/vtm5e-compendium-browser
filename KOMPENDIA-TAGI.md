@@ -50,7 +50,7 @@ się nie myli. Wszystkie tagi są **opcjonalne** i niewidoczne dla graczy.
 | `level` | `3` | Poziom mocy / rytuału / formuły / Mocy Krwi. |
 | `dots` | `2` albo `[1, 3]` albo `{ "min": 1, "max": 5 }` albo `0` | Koszt w kropkach. Lista = dozwolone wartości, zakres = dowolna wartość z zakresu. `0` = wpis bez kropek (Zalety i Wady słabej krwi): widoczny, ale nie do kupienia za PD. |
 | `amalgam` | `{ "discipline": "dominate", "level": 3 }` | Wymagany Amalgamat. Sklep nie pozwoli kupić mocy bez niego. |
-| `requires` | `[{ "trait": "skill", "key": "occult", "level": 3 }]` | Inne wymagania (`attribute`, `skill`, `discipline`, `bloodPotency`); sklep pokaże ostrzeżenie. |
+| `requires` | `[{ "trait": "skill", "key": "occult", "level": 3 }]` | Inne wymagania (`attribute`, `skill`, `discipline`, `bloodPotency`); sklep pokaże ostrzeżenie. Wymagana moc: `{ "trait": "power", "name": "Mask of a Thousand Faces", "ruleId": "core:power:…" }` (`name` = nazwa angielska, `ruleId` opcjonalny, ale pewniejszy). Wybór „X albo Y”: `{ "trait": "power", "anyOf": [{ "name", "ruleId" }, …] }` (wystarczy jedna). Tej mocy sklep wymaga twardo, jak Amalgamatu: postać musi ją mieć albo mieć ją wcześniej w koszyku. |
 | `clans` | `["toreador"]` | Tylko dla tych klanów (Linie Krwi zawsze; dla nich to twarda blokada) (klucze jak w kreatorze: `brujah`, `gangrel`, `malkavian`, `nosferatu`, `toreador`, `tremere`, `ventrue`, `banuhaqim`, `hecata`, `lasombra`, `ministry`, `ravnos`, `salubri`, `tzimisce`, `caitiff`, `thinblood`). |
 | `group` | `"Zaplecze / Sprzymierzeńcy"` | Nagłówek grupy na liście (zamiast ścieżki folderów). |
 | `tags` | `["schronienie", "mityczne"]` | Dodatkowe słowa do wyszukiwania i filtrowania. |

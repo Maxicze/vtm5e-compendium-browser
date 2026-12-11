@@ -5,6 +5,7 @@
       "shop": "XP Shop: {name}"
     },
     "UI": {
+      "or": "or",
       "categories": "Categories",
       "search": "Search…",
       "inDescriptions": "in descriptions",
@@ -21,6 +22,7 @@
       "shown": "Entries: {n}",
       "levelN": "level {level}",
       "amalgam": "Amalgam: {discipline} {level}",
+      "prereqPower": "Power: {name}",
       "page": "p.",
       "fallbackHint": "No Polish translation, English shown",
       "owned": "The character already has this",
@@ -129,6 +131,7 @@
       "missingEntry": "Compendium entry not found.",
       "ownedPower": "The character already has this power.",
       "amalgam": "Needs Amalgam: {discipline} {level}.",
+      "prereqPower": "Needs the power: {name}.",
       "powerLevel": "A level {level} power needs that many Discipline dots.",
       "max5": "5 dots is the maximum.",
       "thinDiscipline": "Thin-bloods may only raise Thin-Blood Alchemy and Disciplines they already have (e.g. from Discipline Affinity).",

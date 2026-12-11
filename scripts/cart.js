@@ -15,7 +15,7 @@
  *                                          except an Ingrained Discipline Flaw, taken for 0 XP)
  *  bloodPotency {}                         +1 dot
  */
-import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey, clanDisciplines, thinBloodDisciplines, bloodPotencyMax } from "./rules.js";
+import { MODULE_ID, ZASOBY, ATTRIBUTES, SKILLS, DISCIPLINES, EXTRA_POWERS, costs, disciplineMultiplier, remainingXP, clanKey, clanDisciplines, thinBloodDisciplines, bloodPotencyMax, norm } from "./rules.js";
 import { L, F, traitLabel } from "./i18n.js";
 
 const ATTRIBUTE_KEYS = Object.values(ATTRIBUTES).flat();
@@ -40,18 +40,42 @@ export const INGRAINED_RANKS = 3;
 function ownedPowers(actor) {
   const uuids = new Set();
   const names = new Set();
+  const rules = new Set();
   const perDiscipline = {};
   const ingrainedUsed = {};
   for (const i of actor.items) {
     if (i.type !== "power") continue;
     if (i._stats?.compendiumSource) uuids.add(i._stats.compendiumSource);
     names.add(i.name);
+    const rule = i.flags?.[ZASOBY]?.browser?.ruleId;
+    if (rule) rules.add(rule);
     const d = i.system?.discipline;
     if (!DISCIPLINES.includes(d)) continue;
     if (i.getFlag?.(MODULE_ID, "ingrained") ?? i.flags?.[MODULE_ID]?.ingrained) ingrainedUsed[d] = (ingrainedUsed[d] ?? 0) + (Number(i.system?.level) || 1);
     else perDiscipline[d] = (perDiscipline[d] ?? 0) + 1;
   }
-  return { uuids, names, perDiscipline, ingrainedUsed };
+  return { uuids, names, rules, perDiscipline, ingrainedUsed };
+}
+
+/**
+ * Prerequisite powers of an entry (tag requires: [{ trait: "power", name, ruleId? }]) the character
+ * does not have yet, counting powers already in the cart. Matched by the power's ruleId, else by name:
+ * the English name is enough, because Polish entries carry it in brackets ("Maska Tysiąca Twarzy (Mask of …)").
+ */
+export function missingPowers(entry, s) {
+  const has = (p) => {
+    if (p.ruleId && s.powerRules.has(p.ruleId)) return true;
+    const want = [p.name, ...(p.names ?? [])].filter(Boolean).map(norm);
+    return want.length > 0 && [...s.powerNames].some((n) => { const have = norm(n); return want.some((w) => have.includes(w)); });
+  };
+  // { anyOf: [...] }: the book gives a choice ("X or Y"); one of them is enough.
+  return (entry.requires ?? []).filter((r) => r.trait === "power")
+    .filter((r) => (Array.isArray(r.anyOf) ? r.anyOf.length && !r.anyOf.some(has) : (r.name || r.ruleId) && !has(r)));
+}
+
+/** Text of a prerequisite-power requirement; `nameOf` gives a power's name in the open language. */
+export function powerReqText(r, nameOf = (p) => p.name ?? p.ruleId) {
+  return Array.isArray(r.anyOf) ? r.anyOf.map(nameOf).join(` ${L("UI.or")} `) : nameOf(r);
 }
 
 /** Ingrained Discipline Flaws the character has: [{ key, name }]. */
@@ -73,6 +97,7 @@ export function snapshot(actor) {
   const owned = ownedPowers(actor);
   s.powerUuids = owned.uuids;
   s.powerNames = owned.names;
+  s.powerRules = owned.rules;
   s.powerCount = { ...owned.perDiscipline };
   // The one Ingrained Discipline Flaw a character may have: which Discipline, and ranks of extra powers left.
   const flaw = ingrainedFlaws(actor)[0];
@@ -118,6 +143,8 @@ export function evaluate(actor, cart, lookup) {
   let total = 0;
   const thinAllowed = thinBloodDisciplines(actor);
 
+  // A required power under its name in the open language, when the catalogue has it.
+  const lookupName = (p) => (p.ruleId && lookup.byRule?.(p.ruleId)?.name) || p.name || p.ruleId;
   const checkPower = (entry, needed) => {
     if (!entry) return L("Err.missingEntry");
     if (entry.purchasable === false) return L("Err.notPurchasable");
@@ -126,11 +153,16 @@ export function evaluate(actor, cart, lookup) {
       return F("Err.amalgam", { discipline: traitLabel("discipline", entry.amalgam.discipline), level: entry.amalgam.level });
     }
     if (needed != null && entry.level > needed) return F("Err.powerLevel", { level: entry.level });
+    // A prerequisite power is a rule of the power itself (like an Amalgam): it must be owned or earlier in the cart.
+    const missing = missingPowers(entry, s);
+    if (missing.length) return F("Err.prereqPower", { name: missing.map((r) => powerReqText(r, (p) => lookupName(p))).join(", ") });
     return null;
   };
   const takePower = (entry) => {
     s.powerUuids.add(entry.uuid);
     s.powerNames.add(entry.rawName);
+    s.powerNames.add(entry.name);
+    for (const k of entry.keys ?? []) if (k.startsWith("rule:")) s.powerRules.add(k.slice(5));
   };
 
   for (const line of cart) {
